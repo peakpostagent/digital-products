@@ -14,6 +14,18 @@
 //   Paid:      $0.01 per page scanned
 
 const { Actor } = require('apify');
+
+async function chargeSafe(eventName, count = 1) {
+  // Emit the pay-per-event charge. Never fail the run over billing: charge()
+  // is a no-op / may throw when run outside a paid context (QA bot, local).
+  if (count < 1) return;
+  try {
+    await Actor.charge({ eventName, count });
+  } catch (err) {
+    console.warn(`charge('${eventName}') skipped: ${err.message}`);
+  }
+}
+
 const { chromium } = require('playwright');
 
 Actor.main(async () => {
@@ -41,6 +53,7 @@ Actor.main(async () => {
       console.log(`[${i + 1}/${urls.length}] ${url}`);
       const result = await inspectOne(browser, url);
       await Actor.pushData(result);
+      if (!result.error) await chargeSafe('url-scanned');
     }
   } finally {
     await browser.close();

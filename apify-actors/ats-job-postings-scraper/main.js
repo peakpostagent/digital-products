@@ -17,6 +17,18 @@
 
 const { Actor } = require('apify');
 
+
+async function chargeSafe(eventName, count = 1) {
+  // Emit the pay-per-event charge. Never fail the run over billing: charge()
+  // is a no-op / may throw when run outside a paid context (QA bot, local).
+  if (count < 1) return;
+  try {
+    await Actor.charge({ eventName, count });
+  } catch (err) {
+    console.warn(`charge('${eventName}') skipped: ${err.message}`);
+  }
+}
+
 const UA = 'Mozilla/5.0 (compatible; ATSJobPostingsScraper/1.0; +https://apify.com)';
 
 Actor.main(async () => {
@@ -83,6 +95,7 @@ Actor.main(async () => {
         scrapedAt: new Date().toISOString(),
       });
       totalJobs++;
+      await chargeSafe('job-scraped');
     }
   }
 

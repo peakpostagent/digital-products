@@ -9,6 +9,18 @@
  */
 
 import { Actor } from 'apify';
+
+async function chargeSafe(eventName, count = 1) {
+  // Emit the pay-per-event charge. Never fail the run over billing: charge()
+  // is a no-op / may throw when run outside a paid context (QA bot, local).
+  if (count < 1) return;
+  try {
+    await Actor.charge({ eventName, count });
+  } catch (err) {
+    console.warn(`charge('${eventName}') skipped: ${err.message}`);
+  }
+}
+
 import { chromium } from 'playwright';
 
 await Actor.init();
@@ -31,6 +43,7 @@ try {
   for (const targetUrl of urls) {
     const result = await auditUrl(browser, targetUrl);
     await Actor.pushData(result);
+    if (!result.error) await chargeSafe('url-scanned');
   }
 } finally {
   await browser.close();

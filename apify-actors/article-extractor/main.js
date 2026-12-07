@@ -16,6 +16,18 @@
 
 const { Actor } = require('apify');
 
+
+async function chargeSafe(eventName, count = 1) {
+  // Emit the pay-per-event charge. Never fail the run over billing: charge()
+  // is a no-op / may throw when run outside a paid context (QA bot, local).
+  if (count < 1) return;
+  try {
+    await Actor.charge({ eventName, count });
+  } catch (err) {
+    console.warn(`charge('${eventName}') skipped: ${err.message}`);
+  }
+}
+
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
 Actor.main(async () => {
@@ -33,6 +45,7 @@ Actor.main(async () => {
     try {
       const result = await extractArticle(url, maxChars);
       await Actor.pushData(result);
+      await chargeSafe('article-extracted');
     } catch (err) {
       await Actor.pushData({ url, error: err.message, scrapedAt: new Date().toISOString() });
     }
