@@ -1,0 +1,28 @@
+{
+  "title": "GEO / AI-Search Readiness Audit — Input",
+  "description": "Check whether AI search engines (ChatGPT Search, Perplexity, Claude, Gemini) can crawl, read, and cite a URL: robots.txt AI-bot access, llms.txt, CDN-level blocking, no-JS content extractability, structured data.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "url": {
+      "title": "URL",
+      "type": "string",
+      "description": "A single page URL to audit.",
+      "editor": "textfield",
+      "prefill": "https://example.com"
+    },
+    "urls": {
+      "title": "URLs",
+      "type": "array",
+      "description": "Array of URLs to audit (max 500).",
+      "editor": "stringList",
+      "uniqueItems": true
+    },
+    "testUaBlocking": {
+      "title": "Test CDN/WAF user-agent blocking",
+      "type": "boolean",
+      "description": "Fetch each page a second time with a GPTBot user-agent and compare status codes, to detect firewall rules (e.g. Cloudflare's \"Block AI bots\") that robots.txt never shows. Adds one request per URL.",
+      "default": true
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "GEO Audit Results",
+      "transformation": {
+        "fields": [
+          "url",
+          "grade",
+          "score",
+          "aiCrawlerAccess.searchBotsAllowed",
+          "aiCrawlerAccess.searchBotsTotal",
+          "uaBlockTest.cdnBlocksAiBots",
+          "llmsTxt.present",
+          "contentExtractability.wordsWithoutJs",
+          "contentExtractability.looksLikeJsShell",
+          "structuredData.jsonLdTypes",
+          "hasSitemap",
+          "scannedAt"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": { "label": "URL", "format": "link" },
+          "grade": { "label": "Grade" },
+          "score": { "label": "Score /100" },
+          "aiCrawlerAccess.searchBotsAllowed": { "label": "AI search bots allowed" },
+          "aiCrawlerAccess.searchBotsTotal": { "label": "of total" },
+          "uaBlockTest.cdnBlocksAiBots": { "label": "CDN blocks AI", "format": "boolean" },
+          "llmsTxt.present": { "label": "llms.txt", "format": "boolean" },
+          "contentExtractability.wordsWithoutJs": { "label": "Words w/o JS" },
+          "contentExtractability.looksLikeJsShell": { "label": "JS shell", "format": "boolean" },
+          "structuredData.jsonLdTypes": { "label": "JSON-LD types" },
+          "hasSitemap": { "label": "Sitemap", "format": "boolean" },
+          "scannedAt": { "label": "Scanned at", "format": "date" }
+        }
+      }
+    }
+  }
+}

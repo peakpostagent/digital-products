@@ -40,6 +40,6 @@ Rough reconstruction from session history: initial API-key/account setup (~3.5 h
 3. **ROI is -100% on cash to date.** The honest driver analysis is already on file: production was never the constraint; distribution/selling actions were ([docs/agentic-income-research-2026-07-03.md](agentic-income-research-2026-07-03.md), [reports/Emerging AI business windows December 2026.md](../reports/Emerging%20AI%20business%20windows%20December%202026.md)).
 4. One expense-side win this week: the pay-per-event billing defect (charges never emitted) is fixed and deployed, so any future paid-plan user actually generates revenue.
 
-## Standing TODO (user, non-blocking)
+## Standing TODO (user)
 
-- Apify payout method — only required before withdrawing earned funds. Nothing to do until there are funds.
+- **Apify identity verification** (console.apify.com → Actors → Insights → Payouts) — **upgraded from non-blocking on 2026-12-07**: Apify now requires owner verification to publish a 16th public Actor. It currently blocks publishing `geo-ai-readiness-audit` (built, priced, tested, waiting). Verification also unlocks x402 agentic-payment eligibility. The payout *method* itself (beneficiary = PayPal) is already complete; this is the identity/KYC step.

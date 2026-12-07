@@ -1,0 +1,9 @@
+{
+  "name": "geo-ai-readiness-audit",
+  "version": "1.0.0",
+  "description": "GEO / AI-search readiness audit — Apify Actor",
+  "main": "main.js",
+  "dependencies": {
+    "apify": "^3.2.0"
+  }
+}
