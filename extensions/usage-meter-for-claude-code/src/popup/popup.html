@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Usage Meter for Claude Code</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="" width="20" height="20">
+    <h1>Usage Meter for Claude Code</h1>
+  </header>
+
+  <p id="syncStatus" class="muted"></p>
+  <p id="staleWarning" class="warning" hidden></p>
+  <div id="errorBox" class="error" hidden></div>
+
+  <section id="meters" hidden>
+    <div class="meter">
+      <div class="meter-head">
+        <span>Session</span>
+        <span id="sessionValue" class="value">&#8212;</span>
+      </div>
+      <div class="track"><div id="sessionBar" class="bar"></div></div>
+    </div>
+
+    <div class="meter">
+      <div class="meter-head">
+        <span>Weekly</span>
+        <span id="weeklyValue" class="value">&#8212;</span>
+      </div>
+      <div class="track"><div id="weeklyBar" class="bar"></div></div>
+    </div>
+
+    <ul id="extraFields" class="extras"></ul>
+    <p id="resetsText" class="muted resets" hidden></p>
+  </section>
+
+  <button id="syncBtn" type="button">Sync now</button>
+
+  <label class="toggle">
+    <input type="checkbox" id="notifyToggle">
+    <span>Notify me when my limit window resets</span>
+  </label>
+  <p id="notifyStatus" class="muted" hidden></p>
+
+  <footer>
+    <p>Limits are account-wide, so this also reflects your Claude Code (CLI) usage.</p>
+    <p>Not affiliated with or endorsed by Anthropic.</p>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Archive & Search for Claude",
+  "version": "1.0.0",
+  "description": "Save claude.ai chats to a local, searchable archive. Data never leaves your browser. Not affiliated with or endorsed by Anthropic.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://claude.ai/*"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Chat Archive & Search for Claude",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

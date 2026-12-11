@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screenshot 2 — toolbar badge concept (1280x800)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #134e4a 0%, #0f172a 70%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Neutral browser window mockup */
+  .browser {
+    width: 1060px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 35px 80px rgba(0, 0, 0, 0.5);
+  }
+  .tabstrip {
+    background: #cbd5e1;
+    padding: 10px 14px 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .dots { display: flex; gap: 7px; padding: 0 6px 12px 2px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #94a3b8; }
+  .tab {
+    background: #f1f5f9;
+    border-radius: 9px 9px 0 0;
+    padding: 9px 22px;
+    font-size: 13px;
+    color: #334155;
+  }
+  .toolbar {
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+  }
+  .navbtn { width: 15px; height: 15px; border-radius: 50%; background: #cbd5e1; flex: none; }
+  .address {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+    color: #475569;
+  }
+  .ext-area { display: flex; align-items: center; gap: 12px; padding-right: 4px; }
+  .ext-dummy { width: 20px; height: 20px; border-radius: 5px; background: #cbd5e1; }
+
+  /* The extension icon + badge */
+  .meter-icon { position: relative; width: 24px; height: 24px; }
+  .meter-icon .sq {
+    width: 24px; height: 24px; border-radius: 6px; background: #0f766e;
+    position: relative;
+  }
+  .meter-icon svg { position: absolute; inset: 3px; width: 18px; height: 18px; }
+  .badge {
+    position: absolute;
+    bottom: -7px;
+    right: -9px;
+    background: #ea580c;
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.3px;
+  }
+  .page {
+    background: #ffffff;
+    height: 330px;
+    padding: 36px 48px;
+  }
+  .skeleton { border-radius: 8px; background: #f1f5f9; }
+  .page .s1 { width: 300px; height: 26px; margin-bottom: 26px; }
+  .page .s2 { width: 100%; height: 64px; margin-bottom: 18px; }
+  .page .s3 { width: 100%; height: 64px; margin-bottom: 18px; }
+  .page .s4 { width: 60%; height: 16px; }
+
+  /* Callout */
+  .callout {
+    margin-top: 44px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+  .zoom {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: #f8fafc;
+    border: 4px solid #2dd4bf;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    flex: none;
+  }
+  .zoom .meter-icon { transform: scale(2.4); transform-origin: center; }
+  .caption { color: #ffffff; max-width: 560px; }
+  .caption h2 { font-size: 30px; font-weight: 700; margin-bottom: 8px; }
+  .caption p { font-size: 17px; line-height: 1.5; color: #cbd5e1; }
+  .caption .legend { display: flex; gap: 18px; margin-top: 14px; font-size: 14px; color: #e2e8f0; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; }
+  .chip i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+</style>
+</head>
+<body>
+  <div class="browser">
+    <div class="tabstrip">
+      <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="tab">Usage settings</div>
+    </div>
+    <div class="toolbar">
+      <span class="navbtn"></span>
+      <span class="navbtn"></span>
+      <span class="address">claude.ai/settings/usage</span>
+      <div class="ext-area">
+        <span class="ext-dummy"></span>
+        <span class="ext-dummy"></span>
+        <span class="meter-icon">
+          <span class="sq">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 16a7.6 7.6 0 1 1 14 0" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="12" y1="15" x2="16.2" y2="10.4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="15" r="2" fill="#ffffff"/>
+            </svg>
+          </span>
+          <span class="badge">72</span>
+        </span>
+      </div>
+    </div>
+    <div class="page">
+      <div class="skeleton s1"></div>
+      <div class="skeleton s2"></div>
+      <div class="skeleton s3"></div>
+      <div class="skeleton s4"></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="zoom">
+      <span class="meter-icon">
+        <span class="sq">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 16a7.6 7.6 0 1 1 14 0" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="12" y1="15" x2="16.2" y2="10.4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="12" cy="15" r="2" fill="#ffffff"/>
+          </svg>
+        </span>
+        <span class="badge">72</span>
+      </span>
+    </div>
+    <div class="caption">
+      <h2>Your highest limit, always on the toolbar</h2>
+      <p>The badge shows the highest utilization from your last sync and changes color as you approach a limit — no tab required.</p>
+      <div class="legend">
+        <span class="chip"><i style="background:#16a34a"></i> under 60%</span>
+        <span class="chip"><i style="background:#ea580c"></i> 60&ndash;84%</span>
+        <span class="chip"><i style="background:#dc2626"></i> 85%+</span>
+        <span class="chip"><i style="background:#64748b"></i> stale / no data</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

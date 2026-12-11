@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Archive &amp; Search for Claude</title>
+  <link rel="stylesheet" href="archive.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <img src="../icons/icon48.png" alt="" width="28" height="28" class="logo">
+        <div>
+          <h1 class="app-title">Chat Archive &amp; Search for Claude</h1>
+          <p class="app-stats" id="stats-line">Loading&hellip;</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="btn-export-all" class="btn btn-secondary" type="button">Export all (JSON)</button>
+      </div>
+    </header>
+
+    <div class="search-row">
+      <input id="search-input" class="search-input" type="search"
+             placeholder="Search titles and messages&hellip;" autocomplete="off">
+    </div>
+
+    <!-- List / search results view -->
+    <main id="view-list" class="view">
+      <p id="list-empty" class="empty hidden"></p>
+      <div id="chat-list" class="chat-list"></div>
+    </main>
+
+    <!-- Single chat viewer -->
+    <main id="view-chat" class="view hidden">
+      <div class="viewer-toolbar">
+        <button id="btn-back" class="btn btn-ghost" type="button">&larr; Back to list</button>
+        <div class="viewer-actions">
+          <button id="btn-export-md" class="btn btn-secondary" type="button">Export Markdown</button>
+          <button id="btn-delete" class="btn btn-danger" type="button">Delete chat</button>
+        </div>
+      </div>
+      <h2 id="viewer-title" class="viewer-title"></h2>
+      <p id="viewer-meta" class="viewer-meta"></p>
+      <div id="viewer-messages" class="messages"></div>
+    </main>
+
+    <footer class="footer">
+      <p>All data is stored locally in your browser. Nothing is transmitted anywhere.
+         Not affiliated with or endorsed by Anthropic.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="archive.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screenshot 2 — Floating button over a neutral mock chat page (1280x800)</title>
+<style>
+  /* Deliberately generic chat mockup — does NOT imitate claude.ai's design. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f7f9;
+    position: relative;
+  }
+  .topbar {
+    height: 56px; background: #ffffff; border-bottom: 1px solid #e2e8ee;
+    display: flex; align-items: center; padding: 0 28px; gap: 12px;
+  }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #c6d2dd; }
+  .chat-name { font-size: 15px; font-weight: 650; color: #2a3844; }
+  .chat-sub { font-size: 12px; color: #7c8b99; margin-left: auto; }
+  .thread {
+    max-width: 760px; margin: 0 auto; padding: 36px 20px 120px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .bubble {
+    max-width: 78%; padding: 14px 18px; border-radius: 14px;
+    font-size: 14.5px; line-height: 1.6; color: #2a3844;
+  }
+  .from-user {
+    align-self: flex-end; background: #dbe7f1; border-bottom-right-radius: 4px;
+  }
+  .from-bot {
+    align-self: flex-start; background: #ffffff; border: 1px solid #e2e8ee;
+    border-bottom-left-radius: 4px;
+  }
+  .label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    text-transform: uppercase; color: #8a99a8; margin-bottom: 6px; }
+
+  /* The extension's floating button + toast */
+  .archive-btn {
+    position: absolute; bottom: 30px; right: 30px;
+    background: #3e5c76; color: #ffffff; border: 1px solid #2f4858;
+    border-radius: 999px; padding: 13px 22px;
+    font-size: 15px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.3);
+  }
+  .toast {
+    position: absolute; bottom: 96px; right: 30px;
+    background: #2e6e4e; color: #ffffff; border-radius: 10px;
+    padding: 11px 18px; font-size: 14px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  }
+  .callout {
+    position: absolute; bottom: 44px; right: 250px;
+    color: #2f4858; font-size: 17px; font-weight: 650; text-align: right;
+  }
+  .callout .arrow { font-size: 22px; }
+  .banner {
+    position: absolute; top: 76px; left: 0; right: 0;
+    text-align: center; color: #44586a; font-size: 20px; font-weight: 650;
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="avatar"></div>
+    <span class="chat-name">Trip planning — Kyoto in March</span>
+    <span class="chat-sub">Your AI chat</span>
+  </div>
+
+  <p class="banner">One click saves the conversation you are reading — nothing happens automatically</p>
+
+  <div class="thread">
+    <div class="bubble from-user">
+      <span class="label">You</span>
+      What should I not miss in Kyoto if I only have three days in late March?
+    </div>
+    <div class="bubble from-bot">
+      <span class="label">Assistant</span>
+      Three days is enough for a great loop. Day one: the eastern hills — start early
+      at the famous temple gates before the crowds, then walk the preserved streets
+      down toward the old geisha district. Day two: the bamboo grove and the
+      riverside villages in the west&hellip;
+    </div>
+    <div class="bubble from-user">
+      <span class="label">You</span>
+      Can you build that into an hour-by-hour itinerary with train lines?
+    </div>
+    <div class="bubble from-bot">
+      <span class="label">Assistant</span>
+      Here is the hour-by-hour plan. Morning of day one: 7:40 bus from the station,
+      arrive 8:05, two hours on the temple path, coffee break at 10:15&hellip;
+    </div>
+  </div>
+
+  <div class="callout">Save this chat to your local archive <span class="arrow">&#8594;</span></div>
+  <div class="toast">Saved to archive</div>
+  <div class="archive-btn">Archive chat</div>
+</body>
+</html>

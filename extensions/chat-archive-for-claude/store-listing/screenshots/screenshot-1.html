@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screenshot 1 — Archive page with search results (1280x800)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(160deg, #2f4858 0%, #3e5c76 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .window {
+    width: 1040px;
+    height: 680px;
+    background: #eef2f6;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(10, 20, 30, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .titlebar {
+    height: 36px;
+    background: #dde6ee;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #b9c7d4; }
+  .page { padding: 26px 40px; overflow: hidden; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 8px; background: #3e5c76;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 3px;
+  }
+  .mark .lid { width: 20px; height: 6px; background: #f4f7fa; border-radius: 2px; }
+  .mark .box { width: 16px; height: 11px; background: #f4f7fa; border-radius: 2px; }
+  h1 { font-size: 19px; color: #1d2d3e; }
+  .stats { font-size: 12px; color: #5c6f80; margin-top: 2px; }
+  .export-btn {
+    padding: 9px 16px; background: #e3ebf2; border: 1px solid #d7e0e8; border-radius: 8px;
+    font-size: 13px; font-weight: 600; color: #1d2d3e;
+  }
+  .search {
+    width: 100%; background: #ffffff; border: 1px solid #3e5c76; border-radius: 10px;
+    padding: 13px 16px; font-size: 15px; color: #22313f; margin-bottom: 18px;
+    box-shadow: 0 0 0 3px rgba(62, 92, 118, 0.15);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .caret { color: #93a9bb; font-weight: 400; }
+  .card {
+    background: #ffffff; border: 1px solid #d7e0e8; border-radius: 10px;
+    padding: 15px 18px; margin-bottom: 12px;
+  }
+  .card-title { font-size: 15px; font-weight: 650; color: #1d2d3e; }
+  .badge {
+    display: inline-block; margin-left: 9px; padding: 2px 9px; font-size: 11px; font-weight: 700;
+    color: #3e5c76; background: #e3ebf2; border-radius: 999px; vertical-align: 1px;
+  }
+  .meta { font-size: 12px; color: #5c6f80; margin-top: 3px; }
+  .snippet {
+    margin-top: 8px; padding: 8px 11px; font-size: 12.5px; line-height: 1.55; color: #22313f;
+    background: #f4f7fa; border-left: 3px solid #3e5c76; border-radius: 0 6px 6px 0;
+  }
+  .role { font-weight: 700; color: #5c6f80; margin-right: 5px; }
+  mark { background: #cfe3f5; color: inherit; border-radius: 2px; padding: 0 2px; }
+  .tagline {
+    text-align: center; color: #e9f0f6; font-size: 20px; font-weight: 650;
+    position: absolute; top: 24px; left: 0; right: 0; letter-spacing: 0.01em;
+  }
+</style>
+</head>
+<body>
+  <p class="tagline">Every chat you archive, searchable in milliseconds — stored only on your device</p>
+  <div class="window">
+    <div class="titlebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="page">
+      <div class="header">
+        <div class="brand">
+          <div class="mark"><div class="lid"></div><div class="box"></div></div>
+          <div>
+            <h1>Chat Archive &amp; Search for Claude</h1>
+            <p class="stats">24 chats &middot; 61,480 words archived</p>
+          </div>
+        </div>
+        <div class="export-btn">Export all (JSON)</div>
+      </div>
+
+      <div class="search"><span>regex</span><span class="caret">Search titles and messages&hellip;</span></div>
+
+      <div class="card">
+        <p class="card-title">Validating email input without a library <span class="badge">7 matches</span></p>
+        <p class="meta">Nov 28, 2026, 4:12 PM &middot; 14 messages &middot; 3,910 words</p>
+        <p class="snippet"><span class="role">Assistant:</span>&hellip;a pragmatic <mark>regex</mark> for email validation is fine for UI feedback, but the <mark>regex</mark> alone should never be the last line of defense&hellip;</p>
+        <p class="snippet"><span class="role">User:</span>&hellip;can you simplify that <mark>regex</mark> so a beginner can read each group?&hellip;</p>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Log parsing script for the deploy pipeline <span class="badge">4 matches</span></p>
+        <p class="meta">Nov 12, 2026, 9:47 AM &middot; 22 messages &middot; 6,205 words</p>
+        <p class="snippet"><span class="role">Assistant:</span>&hellip;capture groups in the <mark>regex</mark> pull out the timestamp and severity, so the script can sort entries before&hellip;</p>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Renaming 400 files with pattern matching <span class="badge">2 matches</span></p>
+        <p class="meta">Oct 30, 2026, 7:03 PM &middot; 9 messages &middot; 2,114 words</p>
+        <p class="snippet"><span class="role">Unknown speaker:</span>&hellip;test the <mark>regex</mark> on a copy of the folder first, then run the rename in batches&hellip;</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

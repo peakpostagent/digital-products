@@ -1,10 +1,19 @@
 {
   "manifest_version": 3,
   "name": "Security Headers",
-  "version": "1.3.0",
-  "description": "Security headers checker with letter grade, severity levels, batch scan, site compare, fix snippets, and shareable report card.",
-  "permissions": ["storage", "activeTab", "scripting"],
-  "host_permissions": ["<all_urls>"],
+  "version": "1.4.0",
+  "description": "Security headers checker with letter grade, batch scan, fix snippets \u2014 plus Pro: scheduled monitoring, change alerts, and reports.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://extensionpay.com/*"
+  ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {

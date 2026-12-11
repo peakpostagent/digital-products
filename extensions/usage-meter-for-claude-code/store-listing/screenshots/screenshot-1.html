@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screenshot 1 — popup mockup (1280x800)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 90px;
+  }
+
+  /* Left: headline */
+  .pitch { width: 480px; color: #ffffff; }
+  .pitch .kicker {
+    display: inline-block;
+    background: rgba(45, 212, 191, 0.15);
+    color: #5eead4;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .pitch h1 { font-size: 44px; line-height: 1.15; font-weight: 700; margin-bottom: 18px; }
+  .pitch p { font-size: 19px; line-height: 1.5; color: #cbd5e1; margin-bottom: 26px; }
+  .pitch ul { list-style: none; }
+  .pitch li {
+    font-size: 17px; color: #e2e8f0; margin: 10px 0; padding-left: 30px; position: relative;
+  }
+  .pitch li::before {
+    content: "✓"; position: absolute; left: 0; color: #2dd4bf; font-weight: 700;
+  }
+  .pitch .fineprint { font-size: 13px; color: #64748b; margin-top: 30px; }
+
+  /* Right: popup replica */
+  .popup {
+    width: 360px;
+    background: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+    padding: 18px 20px 16px;
+    color: #0f172a;
+  }
+  .popup header { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .appicon {
+    width: 24px; height: 24px; border-radius: 6px; background: #0f766e;
+    position: relative; flex: none;
+  }
+  .appicon svg { position: absolute; inset: 3px; }
+  .popup h2 { font-size: 15px; font-weight: 600; }
+  .muted { color: #475569; font-size: 12.5px; margin: 4px 0; }
+
+  .meter { margin: 13px 0; }
+  .meter-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 5px; }
+  .track { height: 9px; border-radius: 5px; background: #e2e8f0; overflow: hidden; }
+  .bar { height: 100%; border-radius: 5px; }
+  .bar.orange { width: 72%; background: #ea580c; }
+  .bar.green { width: 41%; background: #16a34a; }
+
+  .resets { font-size: 12.5px; color: #475569; margin: 4px 0 12px; }
+
+  .syncbtn {
+    width: 100%; background: #0f766e; color: #ffffff; text-align: center;
+    font-size: 14px; font-weight: 600; padding: 11px 0; border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .toggle { display: flex; align-items: center; gap: 9px; font-size: 12.5px; }
+  .switch {
+    width: 30px; height: 17px; border-radius: 999px; background: #0f766e;
+    position: relative; flex: none;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; right: 2px;
+    width: 13px; height: 13px; border-radius: 50%; background: #ffffff;
+  }
+  .popup footer { border-top: 1px solid #f1f5f9; margin-top: 13px; padding-top: 9px; }
+  .popup footer p { font-size: 11px; color: #94a3b8; margin: 3px 0; }
+</style>
+</head>
+<body>
+  <div class="pitch">
+    <span class="kicker">Usage Meter for Claude Code</span>
+    <h1>Know your Claude limits before they stop you</h1>
+    <p>Session and weekly usage, read from the usage page you open — shown on your toolbar.</p>
+    <ul>
+      <li>Session + weekly progress at a glance</li>
+      <li>Account-level limits — covers the CLI too</li>
+      <li>100% local. No tracking, nothing transmitted.</li>
+    </ul>
+    <p class="fineprint">Not affiliated with or endorsed by Anthropic.</p>
+  </div>
+
+  <div class="popup">
+    <header>
+      <span class="appicon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 16a7.6 7.6 0 1 1 14 0" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="12" y1="15" x2="16.2" y2="10.4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="12" cy="15" r="2" fill="#ffffff"/>
+        </svg>
+      </span>
+      <h2>Usage Meter for Claude Code</h2>
+    </header>
+    <p class="muted">Last synced just now</p>
+
+    <div class="meter">
+      <div class="meter-head"><span>Session</span><span>72%</span></div>
+      <div class="track"><div class="bar orange"></div></div>
+    </div>
+    <div class="meter">
+      <div class="meter-head"><span>Weekly</span><span>41%</span></div>
+      <div class="track"><div class="bar green"></div></div>
+    </div>
+    <p class="resets">Resets 9:00 PM &middot; Resets Tue 8:00 AM</p>
+
+    <div class="syncbtn">Sync now</div>
+
+    <div class="toggle">
+      <span class="switch"></span>
+      <span>Notify me when my limit window resets</span>
+    </div>
+
+    <footer>
+      <p>Limits are account-wide, so this also reflects your Claude Code (CLI) usage.</p>
+      <p>Not affiliated with or endorsed by Anthropic.</p>
+    </footer>
+  </div>
+</body>
+</html>

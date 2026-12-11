@@ -96,6 +96,43 @@
         </div>
       </section>
 
+      <!-- ====================== PRO ====================== -->
+      <section class="pro-section" id="proSection">
+        <div class="pro-header">
+          <span class="pro-title">Monitoring</span>
+          <span class="pro-chip" id="proChip">PRO</span>
+        </div>
+
+        <!-- Locked state: upgrade pitch -->
+        <div class="pro-locked" id="proLocked" style="display:none;">
+          <p class="pro-pitch">Watch your sites. Get an alert the moment a security header changes or a grade drops — plus scheduled re-scans and exportable reports.</p>
+          <button class="pro-upgrade-btn" id="btnProUpgrade">Upgrade — <span id="proPrice"></span></button>
+        </div>
+
+        <!-- Unlocked state: watchlist manager -->
+        <div class="pro-unlocked" id="proUnlocked" style="display:none;">
+          <div class="pro-row">
+            <button class="action-btn" id="btnWatchSite">Watch this site</button>
+            <button class="action-btn" id="btnRescanNow">Re-scan now</button>
+            <button class="action-btn" id="btnExportReport">Export report</button>
+          </div>
+          <div class="pro-watchlist" id="proWatchlist"></div>
+          <div class="pro-prefs">
+            <label class="pro-pref">Re-scan every
+              <select id="proInterval">
+                <option value="360">6 hours</option>
+                <option value="720">12 hours</option>
+                <option value="1440">24 hours</option>
+              </select>
+            </label>
+            <label class="pro-pref"><input type="checkbox" id="proNotify" checked/> Notify on changes</label>
+          </div>
+          <div class="pro-changes" id="proChanges"></div>
+        </div>
+
+        <p class="pro-msg" id="proMsg" style="display:none;"></p>
+      </section>
+
     </div>
 
     <!-- ============ BATCH SCAN VIEW ============ -->
@@ -179,6 +216,7 @@
   <!-- Load libs first, then popup logic. All scripts are external to respect MV3 CSP. -->
   <script src="../lib/utils.js"></script>
   <script src="../lib/headers.js"></script>
+  <script src="../lib/pro.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CWS Dashboard Mirror — 2026-12-10 submissions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Mirrors the Chrome Web Store Developer Dashboard visual language so the
+     two windows read the same side-by-side. */
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font:14px/1.5 "Segoe UI", Roboto, Arial, sans-serif; background:#f8f9fa; color:#202124; }
+
+  .topbar { display:flex; align-items:center; gap:12px; background:#fff; border-bottom:1px solid #dadce0;
+            padding:10px 20px; position:sticky; top:0; z-index:10; }
+  .topbar .logo { width:22px; height:22px; border-radius:50%;
+            background:conic-gradient(#ea4335 0 33%, #4285f4 33% 66%, #34a853 66% 100%); }
+  .topbar h1 { font-size:15px; font-weight:400; color:#5f6368; }
+  .topbar .mirrorchip { margin-left:auto; background:#fef7e0; color:#b06000; border:1px solid #f9dc8c;
+            font-size:11px; font-weight:600; padding:3px 10px; border-radius:999px; }
+
+  .layout { display:flex; min-height:calc(100vh - 45px); }
+  .sidenav { width:250px; background:#fff; border-right:1px solid #dadce0; padding:14px 0; flex-shrink:0; }
+  .sidenav .navhead { font-size:11px; font-weight:700; letter-spacing:.07em; color:#5f6368;
+            padding:8px 20px 4px; text-transform:uppercase; }
+  .sidenav button { display:block; width:100%; text-align:left; background:none; border:none;
+            padding:10px 20px; font-size:13.5px; color:#202124; cursor:pointer; border-left:3px solid transparent; }
+  .sidenav button:hover { background:#f1f3f4; }
+  .sidenav button.active { background:#e8f0fe; color:#1967d2; border-left-color:#1967d2; font-weight:600; }
+  .sidenav .step { color:#5f6368; font-size:11px; margin-right:6px; }
+
+  .content { flex:1; padding:22px 28px 80px; max-width:1000px; }
+  .view { display:none; }
+  .view.active { display:block; }
+
+  h2.itemtitle { font-size:20px; font-weight:400; margin-bottom:2px; }
+  .itemsub { color:#5f6368; font-size:12.5px; margin-bottom:16px; }
+
+  .tabstrip { display:flex; gap:4px; border-bottom:1px solid #dadce0; margin:14px 0 18px; }
+  .tabstrip span { padding:9px 16px; font-size:13.5px; color:#5f6368; border-bottom:3px solid transparent; }
+  .tabstrip span.on { color:#1967d2; border-bottom-color:#1967d2; font-weight:600; }
+
+  .card { background:#fff; border:1px solid #dadce0; border-radius:8px; padding:18px 20px; margin-bottom:16px; }
+  .card h3 { font-size:15px; font-weight:600; margin-bottom:4px; }
+  .card .hint { color:#5f6368; font-size:12.5px; margin-bottom:10px; }
+
+  .field { margin:14px 0; }
+  .field > label { display:block; font-size:12px; font-weight:600; color:#5f6368; margin-bottom:5px; }
+  .field > label .lim { font-weight:400; }
+  .valuebox { position:relative; }
+  .valuebox pre { background:#f8f9fa; border:1px solid #dadce0; border-radius:6px; padding:10px 86px 10px 12px;
+            font:12.5px/1.55 Consolas, monospace; white-space:pre-wrap; word-break:break-word; cursor:pointer; }
+  .valuebox pre.prose { font-family:"Segoe UI", Roboto, Arial, sans-serif; font-size:13px; }
+  .valuebox .copy { position:absolute; top:7px; right:7px; background:#1967d2; color:#fff; border:none;
+            border-radius:5px; font-size:11.5px; font-weight:600; padding:5px 12px; cursor:pointer; }
+  .valuebox .copy:hover { background:#1a73e8; }
+  .valuebox .copy.ok { background:#188038; }
+
+  .filefield pre { border-style:dashed; background:#fffdf5; }
+  .filetag { display:inline-block; background:#e6f4ea; color:#188038; font-size:10.5px; font-weight:700;
+            padding:1px 7px; border-radius:999px; margin-left:6px; vertical-align:1px; }
+
+  .choices { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .choice { border:1px solid #dadce0; border-radius:999px; padding:5px 14px; font-size:12.5px; color:#5f6368; }
+  .choice.pick { border-color:#1967d2; color:#1967d2; background:#e8f0fe; font-weight:600; }
+
+  .checklist { list-style:none; }
+  .checklist li { padding:7px 0 7px 30px; position:relative; font-size:13.5px; border-bottom:1px solid #f1f3f4; }
+  .checklist li:last-child { border-bottom:none; }
+  .checklist li::before { content:""; position:absolute; left:2px; top:9px; width:15px; height:15px;
+            border:2px solid #5f6368; border-radius:3px; }
+  .checklist li.done::before { background:#188038; border-color:#188038; }
+  .checklist li.done::after { content:"✓"; position:absolute; left:5px; top:6px; color:#fff; font-size:11px; font-weight:700; }
+
+  .warn { background:#fef7e0; border:1px solid #f9dc8c; border-radius:8px; padding:12px 16px;
+          font-size:13px; color:#7a5800; margin-bottom:16px; }
+  .good { background:#e6f4ea; border:1px solid #ceead6; border-radius:8px; padding:12px 16px;
+          font-size:13px; color:#188038; margin-bottom:16px; }
+  code.inline { background:#f1f3f4; border-radius:4px; padding:1px 5px; font-size:12px; }
+  .kbd { border:1px solid #dadce0; border-bottom-width:2px; border-radius:4px; background:#fff;
+         font:11px Consolas, monospace; padding:1px 5px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo"></div>
+  <h1>chrome web store developer dashboard — <strong>MIRROR</strong></h1>
+  <span class="mirrorchip">Copy from this window → paste into the real dashboard</span>
+</div>
+
+<div class="layout">
+  <nav class="sidenav">
+    <div class="navhead">Submissions — 2026-12-10</div>
+    <button class="active" data-view="v0"><span class="step">0.</span>Start here — order &amp; slots</button>
+    <button data-view="v1"><span class="step">1.</span>Security Headers → v1.4.0</button>
+    <button data-view="v2"><span class="step">2.</span>Chat Archive &amp; Search for Claude</button>
+    <button data-view="v3"><span class="step">3.</span>Usage Meter for Claude Code</button>
+    <button data-view="v4"><span class="step">4.</span>After upload — ExtensionPay</button>
+  </nav>
+
+  <main class="content">
+
+  <!-- ============================== VIEW 0 ============================== -->
+  <section class="view active" id="v0">
+    <h2 class="itemtitle">Order of operations</h2>
+    <p class="itemsub">Do these in order. Total hands-on time ≈ 25–35 min. Every value you need is pre-filled in views 1–3 — click any box to select it, or hit Copy.</p>
+
+    <div class="warn"><strong>You are at the 18/18 extension limit.</strong> The two new extensions each need a freed slot first (step A). Unpublishing delists an item from the store; existing users keep it installed.</div>
+
+    <div class="card">
+      <h3>A — Free two slots (Items list)</h3>
+      <ul class="checklist">
+        <li>Open the dashboard Items list → click <strong>API Echo</strong> (2 users, flat since April) → in the item editor open the <strong>⋮ / More</strong> menu → <strong>Unpublish</strong></li>
+        <li>Repeat for <strong>Tab Brake</strong> (2 users, flat since April)</li>
+        <li>(Keep Regex Tester for now — only two slots are needed today)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>B — Update Security Headers to v1.4.0 (Pro)</h3>
+      <ul class="checklist"><li>Sidebar step 1 — upload the new zip, paste the new description, add 3 permission justifications</li></ul>
+    </div>
+
+    <div class="card">
+      <h3>C — Create the two new items</h3>
+      <ul class="checklist">
+        <li>Dashboard → <strong>+ New item</strong> → drop in the Chat Archive zip → fill from sidebar step 2</li>
+        <li>Dashboard → <strong>+ New item</strong> → drop in the Usage Meter zip → fill from sidebar step 3</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>D — After upload</h3>
+      <ul class="checklist"><li>Sidebar step 4 — register <code class="inline">security-headers-pro</code> on ExtensionPay (5 min) so the Pro tier can take money</li></ul>
+    </div>
+
+    <div class="good"><strong>Already done for you:</strong> all three zips built and syntax-checked · screenshots rendered at exactly 1280×800 · privacy policies written · permission audits clean · trademark-safe naming (trailing "for Claude") and affiliation disclaimers everywhere.</div>
+
+    <div class="card">
+      <h3>Optional — let me do this for you next time</h3>
+      <p class="hint">Chrome blocks ALL extensions from scripting the Web Store, so I can never fill the real dashboard through Chrome. But our Playwright browser can. One-time fix:</p>
+      <ul class="checklist">
+        <li>Run <code class="inline">switch-to-chrome.ps1</code> (in <code class="inline">C:\Users\colet\Documents\claude-browser-mcp-fork\</code>), sign into Google as the Kindle-and-Hammer account in the window that opens, then run <code class="inline">switch-to-headless.ps1</code></li>
+        <li>From then on I can read the dashboard myself — and we can test automated form-filling for the next submission</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================== VIEW 1 ============================== -->
+  <section class="view" id="v1">
+    <h2 class="itemtitle">Security Headers</h2>
+    <p class="itemsub">UPDATE existing listing (237 users) → v1.4.0 adds the Pro tier. Only the fields below change.</p>
+
+    <div class="tabstrip"><span class="on">Package</span><span>Store listing</span><span>Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Package → Upload new package</h3>
+      <div class="field filefield">
+        <label>Choose this file in the upload dialog <span class="filetag">FILE</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\security-headers\security-headers-v1.4.0.zip</pre><button class="copy">Copy</button></div>
+      </div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span class="on">Store listing</span><span>Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Description — replace the whole field with:</h3>
+      <div class="field"><div class="valuebox"><pre class="prose">Check any site's security headers in one click — get a letter grade, severity-ranked issues, copy-paste fix snippets for Nginx/Apache/Express/Cloudflare, batch scanning, and site comparison. Free, fast, and private: all scanning happens in your browser.
+
+NEW — PRO MONITORING (optional): put your sites on a watchlist and the extension re-scans them on a schedule (6/12/24h), alerts you the moment a security header is added, removed, or changed or a grade drops, and exports a client-ready HTML report of your whole watchlist. Built for consultants, agencies, and anyone who ships: a CSP or HSTS header silently disappearing in a deploy is exactly the kind of regression nobody notices until it matters.
+
+FREE FEATURES
+• Letter grade (A+ to F) with weighted, severity-aware scoring
+• 12+ headers analyzed: CSP, HSTS, X-Frame-Options, COOP/COEP/CORP, Referrer-Policy, Permissions-Policy and more
+• What each missing header exposes you to, with real-world breach context
+• Copy-paste fix snippets for Nginx, Apache, Express, and Cloudflare
+• Batch scan a list of URLs; compare two sites side by side
+• Shareable report card image
+
+PRO ($2.99/mo or $19/yr)
+• Watchlist up to 20 sites with scheduled re-scans
+• Desktop notifications on any header change or grade drop
+• Change log — what changed, when
+• One-click HTML report export for clients and audits
+
+Payments are handled by ExtensionPay (Stripe). The free tier stays free, forever.</pre><button class="copy">Copy</button></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span>Store listing</span><span class="on">Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Privacy → NEW permission justifications</h3>
+      <p class="hint">Three new entries appear because of the new permissions. Single purpose and data-usage answers stay unchanged.</p>
+      <div class="field"><label>alarms</label>
+        <div class="valuebox"><pre class="prose">Schedules the periodic re-scan of sites the user added to their Pro watchlist (every 6–24 hours, user-configurable).</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>notifications</label>
+        <div class="valuebox"><pre class="prose">Shows a desktop notification when a scheduled re-scan detects that a watched site's security headers changed or its grade dropped. Only fires for sites the user explicitly chose to watch.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Host permission — https://extensionpay.com/*</label>
+        <div class="valuebox"><pre class="prose">Required by the ExtensionPay payment library to check the user's Pro subscription status. No browsing data is ever sent to ExtensionPay.</pre><button class="copy">Copy</button></div></div>
+    </div>
+
+    <div class="good">Then <strong>Submit for review</strong>. Same vendored-ExtensionPay pattern CWS already approved for Meeting Cost Calculator v1.2.0.</div>
+  </section>
+
+  <!-- ============================== VIEW 2 ============================== -->
+  <section class="view" id="v2">
+    <h2 class="itemtitle">Chat Archive &amp; Search for Claude</h2>
+    <p class="itemsub">NEW item · v1.0.0 · free</p>
+
+    <div class="tabstrip"><span class="on">Package</span><span>Store listing</span><span>Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>+ New item → drop this zip</h3>
+      <div class="field filefield"><label>Choose this file <span class="filetag">FILE</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\chat-archive-for-claude\chat-archive-for-claude-v1.0.0.zip</pre><button class="copy">Copy</button></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span class="on">Store listing</span><span>Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Store listing</h3>
+      <div class="field"><label>Title <span class="lim">(from package — verify it shows)</span></label>
+        <div class="valuebox"><pre>Chat Archive &amp; Search for Claude</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Summary <span class="lim">(from package — 130/132)</span></label>
+        <div class="valuebox"><pre class="prose">Save claude.ai chats to a local, searchable archive. Data never leaves your browser. Not affiliated with or endorsed by Anthropic.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Description</label>
+        <div class="valuebox"><pre class="prose">Your claude.ai conversations hold your best prompts, code snippets, research threads, and decisions — but finding them again means scrolling through an endless sidebar. Since the October 2026 wave of "I need my chats searchable and local" posts, one thing is clear: people want a copy of their AI conversations that they own, can search instantly, and that lives on their own machine.
+
+Chat Archive &amp; Search for Claude does exactly that. Click one button on claude.ai and the conversation you are reading is saved into a private, local, full-text-searchable archive in your browser. No account, no cloud, no subscription.
+
+HOW IT WORKS
+
+1. Open any conversation on claude.ai.
+2. Click the floating "Archive chat" button (or "Archive current chat" in the popup).
+3. Open your archive to search, re-read, export, or delete saved chats.
+
+Archiving happens only when you click. The extension never captures anything in the background, never sends prompts, and never talks to any server.
+
+FEATURES
+
+- One-click archiving of the conversation you are viewing
+- Full-text search across every archived chat — titles and message text, with highlighted matching snippets, ranked by relevance
+- Clean chat viewer with speaker labels
+- Re-archive a conversation any time to update its saved copy
+- Export any chat as Markdown
+- Export your entire archive as a single JSON file (your data is never locked in)
+- Archive stats: total chats and total words saved
+- Delete any chat from the archive instantly
+- Fast and lightweight: no frameworks, no background activity, no analytics
+
+YOUR DATA NEVER LEAVES YOUR BROWSER
+
+Everything is stored locally in your browser (IndexedDB). The extension makes zero network requests: no servers, no sync, no telemetry, no third-party scripts. Exports are plain files saved straight to your computer. Uninstalling the extension removes all stored data.
+
+PERMISSIONS, EXPLAINED
+
+- "storage": keeps a small local summary (chat count, last archived time) for the popup.
+- Access to claude.ai: shows the archive button and reads the conversation you choose to save. The extension runs on no other site.
+
+Not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, PBC; this independent extension simply works with the claude.ai website you already use.
+
+Questions or ideas? Email peakpostagent@gmail.com.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Category</label>
+        <div class="choices"><span class="choice pick">Workflow &amp; Planning</span><span class="choice">Tools (fallback)</span></div></div>
+      <div class="field"><label>Language</label>
+        <div class="choices"><span class="choice pick">English</span></div></div>
+      <div class="field filefield"><label>Store icon — 128×128 <span class="filetag">FILE</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\chat-archive-for-claude\src\icons\icon128.png</pre><button class="copy">Copy</button></div></div>
+      <div class="field filefield"><label>Screenshots — upload both, 1280×800 <span class="filetag">FILES</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\chat-archive-for-claude\store-listing\screenshots\screenshot-1.png
+C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\chat-archive-for-claude\store-listing\screenshots\screenshot-2.png</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Homepage URL</label>
+        <div class="valuebox"><pre>https://peakpostagent.github.io/digital-products/</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Support URL</label>
+        <div class="valuebox"><pre>mailto:peakpostagent@gmail.com</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Mature content</label>
+        <div class="choices"><span class="choice pick">No</span></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span>Store listing</span><span class="on">Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Privacy practices</h3>
+      <div class="field"><label>Single purpose description</label>
+        <div class="valuebox"><pre class="prose">Lets the user save a local, searchable copy of the claude.ai conversation they are currently viewing. Archiving happens only on the user's explicit click; the extension then provides search, viewing, export, and deletion of those locally stored copies.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Permission justification — storage</label>
+        <div class="valuebox"><pre class="prose">chrome.storage.local keeps a small on-device summary of the archive (number of saved chats, time of last archive) so the popup can display it instantly. No data is synced or transmitted; everything stays on the user's device.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Host permission justification — https://claude.ai/*</label>
+        <div class="valuebox"><pre class="prose">The extension's single purpose is archiving the conversation the user is viewing on claude.ai. The content script runs only on https://claude.ai/* to display the "Archive chat" button and, when the user clicks it, read the conversation text already rendered on the page. It makes no requests to claude.ai or any other server, and runs on no other site.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Remote code</label>
+        <div class="choices"><span class="choice pick">No, I am not using remote code</span></div></div>
+      <div class="field"><label>Data usage — "What user data do you plan to collect?"</label>
+        <div class="choices"><span class="choice pick">Check NOTHING — no data collected in any category</span></div></div>
+      <div class="field"><label>Certifications</label>
+        <div class="choices"><span class="choice pick">✓ all three disclosure certifications</span></div></div>
+      <div class="field"><label>Privacy policy URL</label>
+        <div class="valuebox"><pre>https://peakpostagent.github.io/digital-products/extensions/chat-archive-for-claude/store-listing/privacy-policy.html</pre><button class="copy">Copy</button></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span>Store listing</span><span>Privacy</span><span class="on">Distribution</span></div>
+    <div class="card">
+      <div class="field"><label>Payments</label><div class="choices"><span class="choice pick">Free of charge</span></div></div>
+      <div class="field"><label>Visibility</label><div class="choices"><span class="choice pick">Public</span></div></div>
+      <div class="field"><label>Distribution</label><div class="choices"><span class="choice pick">All regions</span></div></div>
+    </div>
+    <div class="good">Then <strong>Submit for review</strong>.</div>
+  </section>
+
+  <!-- ============================== VIEW 3 ============================== -->
+  <section class="view" id="v3">
+    <h2 class="itemtitle">Usage Meter for Claude Code</h2>
+    <p class="itemsub">NEW item · v1.0.0 · free</p>
+
+    <div class="tabstrip"><span class="on">Package</span><span>Store listing</span><span>Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>+ New item → drop this zip</h3>
+      <div class="field filefield"><label>Choose this file <span class="filetag">FILE</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\usage-meter-for-claude-code\usage-meter-for-claude-code-v1.0.0.zip</pre><button class="copy">Copy</button></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span class="on">Store listing</span><span>Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Store listing</h3>
+      <div class="field"><label>Title</label>
+        <div class="valuebox"><pre>Usage Meter for Claude Code</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Summary <span class="lim">(130/132)</span></label>
+        <div class="valuebox"><pre class="prose">Session + weekly Claude usage limits on your toolbar badge (covers Claude Code CLI). Not affiliated with or endorsed by Anthropic.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Description</label>
+        <div class="valuebox"><pre class="prose">Stop hitting Claude usage limits blind.
+
+If you work in Claude Code (the CLI), there is no usage bar anywhere in sight — the first warning you get is often the lockout itself. But Claude's session and weekly limits are account-wide: the usage page on claude.ai already shows the very numbers that govern your terminal sessions. This extension puts those numbers on your toolbar.
+
+HOW IT WORKS
+
+1. Click the toolbar icon, then "Sync now".
+2. The extension opens your own usage settings page (claude.ai/settings/usage) in a new tab.
+3. Once the page renders, the extension reads the usage figures shown on it, stores them locally, and shows a small "Usage synced" toast. Close the tab whenever you like — it is never closed for you.
+4. From then on the toolbar badge shows your highest limit utilization (for example "72"), color-coded: green under 60%, orange from 60–84%, red at 85% and above, and gray with "—" when there is no data or the snapshot is more than 24 hours old.
+
+WHAT YOU GET
+
+- Toolbar badge with your highest usage percentage, always visible
+- Popup with session and weekly progress bars, reset times, and the age of the last sync
+- Optional desktop notification when your limit window resets
+- Built for Claude Code (CLI) users: limits are account-level, so the usage page you sync reflects your CLI usage too
+
+PRIVACY — LOCAL ONLY
+
+- Reads only the usage page you open, only when you open it
+- Never calls any claude.ai endpoint in the background and never navigates anywhere on its own
+- All data stays in your browser's local extension storage
+- No analytics, no tracking, no remote code — nothing is transmitted anywhere, ever
+
+HONEST BY DESIGN
+
+If the usage page layout changes and the numbers cannot be read, the extension tells you exactly that and shows nothing — it never displays made-up numbers.
+
+---
+
+Not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, PBC; this is an independent companion tool.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Category</label>
+        <div class="choices"><span class="choice pick">Tools</span></div></div>
+      <div class="field"><label>Language</label>
+        <div class="choices"><span class="choice pick">English (United States)</span></div></div>
+      <div class="field filefield"><label>Store icon — 128×128 <span class="filetag">FILE</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\usage-meter-for-claude-code\src\icons\icon128.png</pre><button class="copy">Copy</button></div></div>
+      <div class="field filefield"><label>Screenshots — upload both, 1280×800 <span class="filetag">FILES</span></label>
+        <div class="valuebox"><pre>C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\usage-meter-for-claude-code\store-listing\screenshots\screenshot-1.png
+C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\usage-meter-for-claude-code\store-listing\screenshots\screenshot-2.png</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Homepage URL</label>
+        <div class="valuebox"><pre>https://peakpostagent.github.io/digital-products/</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Support URL</label>
+        <div class="valuebox"><pre>mailto:peakpostagent@gmail.com</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Mature content</label>
+        <div class="choices"><span class="choice pick">No</span></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span>Store listing</span><span class="on">Privacy</span><span>Distribution</span></div>
+
+    <div class="card">
+      <h3>Privacy practices</h3>
+      <div class="field"><label>Single purpose description</label>
+        <div class="valuebox"><pre class="prose">Displays the user's Claude usage-limit status (session and weekly utilization percentages and reset times), read from the claude.ai usage settings page the user opens, as a toolbar badge and popup. Because these limits are account-level, the same figures cover Claude Code (CLI) usage.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Permission justification — storage</label>
+        <div class="valuebox"><pre class="prose">Stores the last usage snapshot (percentages, reset text, capture timestamp) and one user preference (the reset-notification toggle) in chrome.storage.local, so the badge and popup keep working between syncs. Nothing is transmitted off the device.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Permission justification — alarms</label>
+        <div class="valuebox"><pre class="prose">Two alarms only: (1) an hourly check that grays the badge out once the stored snapshot is older than 24 hours, and (2) a single one-shot alarm, scheduled only when the user turns the optional toggle on, that fires when the user's usage limit window resets.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Permission justification — notifications</label>
+        <div class="valuebox"><pre class="prose">Shows one optional desktop notification when the user's usage limit window resets. It is shown only if the user explicitly enables the "Notify me when my limit window resets" toggle in the popup.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Host permission justification — https://claude.ai/*</label>
+        <div class="valuebox"><pre class="prose">Allows the content script to run on https://claude.ai/settings/usage (the content script match pattern is restricted to exactly that page) so it can read the usage percentages and reset times the page already displays to the signed-in user. The page is only opened when the user clicks "Sync now" or visits it themselves. The extension makes no network requests to claude.ai or anywhere else, and reads no other pages.</pre><button class="copy">Copy</button></div></div>
+      <div class="field"><label>Remote code</label>
+        <div class="choices"><span class="choice pick">No, I am not using remote code</span></div></div>
+      <div class="field"><label>Data usage</label>
+        <div class="choices"><span class="choice pick">Check NOTHING — no data collected in any category</span></div></div>
+      <div class="field"><label>Certifications</label>
+        <div class="choices"><span class="choice pick">✓ all three disclosure certifications</span></div></div>
+      <div class="field"><label>Privacy policy URL</label>
+        <div class="valuebox"><pre>https://peakpostagent.github.io/digital-products/extensions/usage-meter-for-claude-code/store-listing/privacy-policy.html</pre><button class="copy">Copy</button></div></div>
+    </div>
+
+    <div class="tabstrip"><span>Package</span><span>Store listing</span><span>Privacy</span><span class="on">Distribution</span></div>
+    <div class="card">
+      <div class="field"><label>Payments</label><div class="choices"><span class="choice pick">Free of charge</span></div></div>
+      <div class="field"><label>Visibility</label><div class="choices"><span class="choice pick">Public</span></div></div>
+      <div class="field"><label>Distribution</label><div class="choices"><span class="choice pick">All regions</span></div></div>
+    </div>
+    <div class="good">Then <strong>Submit for review</strong>.</div>
+  </section>
+
+  <!-- ============================== VIEW 4 ============================== -->
+  <section class="view" id="v4">
+    <h2 class="itemtitle">After upload — turn on the money</h2>
+    <p class="itemsub">One-time ExtensionPay registration so Security Headers Pro can charge. Until this is done the extension runs pure free tier (gracefully).</p>
+
+    <div class="card">
+      <h3>ExtensionPay — register security-headers-pro (~5 min)</h3>
+      <ul class="checklist">
+        <li>Log in at <strong>extensionpay.com</strong> with <code class="inline">peakpostagent@gmail.com</code></li>
+        <li>Add new extension with this EXACT id ↓ (the code depends on it)</li>
+      </ul>
+      <div class="field"><label>ExtensionPay extension id</label>
+        <div class="valuebox"><pre>security-headers-pro</pre><button class="copy">Copy</button></div></div>
+      <ul class="checklist">
+        <li>Create two plans: <strong>$2.99 / month</strong> and <strong>$19 / year</strong></li>
+        <li>Once the CWS update is published, paste the live Chrome extension ID into the ExtensionPay extension settings</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Privacy policy URLs — go live automatically</h3>
+      <p class="hint">Both new privacy-policy pages are committed to the repo; they resolve at the GitHub Pages URLs used in the Privacy tabs once the repo is pushed. If CWS flags a dead privacy URL, say "push the repo" to me first and resubmit.</p>
+    </div>
+
+    <div class="card">
+      <h3>What happens after submission (no action needed)</h3>
+      <ul class="checklist">
+        <li>Review typically 1–3 days (Security Headers update may take longer — payment-related host permission triggers deeper review, same as MCC v1.2.0 did)</li>
+        <li>Tell me when any item is approved or rejected and I take it from there</li>
+      </ul>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<script>
+  // Sidebar view switching
+  document.querySelectorAll('.sidenav button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.sidenav button').forEach(function (b) { b.classList.remove('active'); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.view).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Copy buttons (clipboard API with select+execCommand fallback for file://)
+  document.querySelectorAll('.valuebox').forEach(function (box) {
+    var pre = box.querySelector('pre');
+    var btn = box.querySelector('.copy');
+    function flash() {
+      btn.textContent = 'Copied ✓'; btn.classList.add('ok');
+      setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1500);
+    }
+    function selectAll() {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    btn.addEventListener('click', function () {
+      var text = pre.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(flash, function () { selectAll(); document.execCommand('copy'); flash(); });
+      } else { selectAll(); document.execCommand('copy'); flash(); }
+    });
+    pre.addEventListener('click', selectAll);
+  });
+</script>
+</body>
+</html>

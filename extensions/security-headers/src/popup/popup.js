@@ -894,3 +894,219 @@ function downloadShareImage() {
   document.body.removeChild(a);
   shareHint.textContent = 'Downloaded.';
 }
+
+/* ======================================================================
+ * PRO — watchlist monitoring UI (Security Headers Pro)
+ * Self-contained IIFE: reads/writes Pro state via lib/pro.js (ShWatch)
+ * and talks to the service worker for paid status, payment page, and
+ * on-demand re-scans. If anything here fails, the free UI is untouched.
+ * ====================================================================== */
+(function () {
+  'use strict';
+
+  // --- user-facing strings (keep together for easy editing) ---
+  var STR = {
+    watchAdded: 'Site added to watchlist.',
+    rescanDone: 'Re-scan complete.',
+    rescanChanges: ' change(s) detected — see log below.',
+    exportName: 'security-headers-report.html',
+    noTab: 'Could not read the current tab URL.',
+    proActive: 'PRO',
+    notScanned: 'queued for next scan'
+  };
+
+  var els = {};
+
+  function $(id) { return document.getElementById(id); }
+
+  function showMsg(text) {
+    els.msg.textContent = text;
+    els.msg.style.display = 'block';
+    setTimeout(function () { els.msg.style.display = 'none'; }, 4000);
+  }
+
+  function sendMessage(payload) {
+    return new Promise(function (resolve) {
+      try {
+        chrome.runtime.sendMessage(payload, function (resp) {
+          void chrome.runtime.lastError; // swallow — resolve undefined
+          resolve(resp);
+        });
+      } catch (e) {
+        resolve(undefined);
+      }
+    });
+  }
+
+  function renderWatchlist() {
+    ShWatch.getWatchlist().then(function (list) {
+      els.watchlist.innerHTML = '';
+      list.forEach(function (w) {
+        var item = document.createElement('div');
+        item.className = 'watch-item';
+
+        var grade = document.createElement('span');
+        grade.className = 'watch-grade';
+        grade.textContent = w.lastScan ? w.lastScan.grade : '·';
+        grade.style.color = w.lastScan ? gradeColor(w.lastScan.grade) : '#6c7086';
+
+        var url = document.createElement('span');
+        url.className = 'watch-url';
+        url.textContent = w.url.replace(/^https?:\/\//, '');
+        url.title = w.url;
+
+        var meta = document.createElement('span');
+        meta.className = 'watch-meta';
+        meta.textContent = w.lastScan
+          ? new Date(w.lastScan.scannedAt).toLocaleDateString()
+          : STR.notScanned;
+
+        var remove = document.createElement('button');
+        remove.className = 'watch-remove';
+        remove.textContent = '✕';
+        remove.title = 'Stop watching';
+        remove.addEventListener('click', function () {
+          ShWatch.removeSite(w.url).then(renderWatchlist);
+        });
+
+        item.appendChild(grade);
+        item.appendChild(url);
+        item.appendChild(meta);
+        item.appendChild(remove);
+        els.watchlist.appendChild(item);
+      });
+    });
+  }
+
+  function renderChanges() {
+    ShWatch.getChanges().then(function (log) {
+      els.changes.innerHTML = '';
+      log.slice(0, 10).forEach(function (c) {
+        var div = document.createElement('div');
+        div.className = 'change-item';
+        var what = [];
+        if (c.prevGrade !== c.newGrade) what.push('grade ' + c.prevGrade + ' → ' + c.newGrade);
+        if (c.removed.length) what.push('removed ' + c.removed.join(', '));
+        if (c.added.length) what.push('added ' + c.added.join(', '));
+        if (c.changed.length) what.push('changed ' + c.changed.join(', '));
+        var host = c.url.replace(/^https?:\/\//, '');
+        div.innerHTML = '<span class="change-when">' +
+          new Date(c.at).toLocaleString() + '</span> — <strong>' + host + '</strong>: ';
+        div.appendChild(document.createTextNode(what.join(' · ')));
+        els.changes.appendChild(div);
+      });
+    });
+  }
+
+  function loadPrefs() {
+    ShWatch.getSettings().then(function (s) {
+      els.interval.value = String(s.intervalMin);
+      els.notify.checked = s.notify;
+    });
+  }
+
+  function savePrefs() {
+    ShWatch.saveSettings({
+      intervalMin: parseInt(els.interval.value, 10) || 360,
+      notify: els.notify.checked
+    }).then(function () {
+      return sendMessage({ action: 'proReschedule' });
+    });
+  }
+
+  function onWatchSite() {
+    chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
+      var tab = tabs && tabs[0];
+      if (!tab || !tab.url || tab.url.indexOf('http') !== 0) {
+        showMsg(STR.noTab);
+        return;
+      }
+      ShWatch.addSite(tab.url).then(function () {
+        showMsg(STR.watchAdded);
+        renderWatchlist();
+        sendMessage({ action: 'proRescanNow' }).then(renderWatchlist);
+      }).catch(function (reason) {
+        showMsg(String(reason));
+      });
+    });
+  }
+
+  function onRescanNow() {
+    els.btnRescan.disabled = true;
+    sendMessage({ action: 'proRescanNow' }).then(function (resp) {
+      els.btnRescan.disabled = false;
+      if (resp && resp.ok) {
+        showMsg(STR.rescanDone + (resp.changes ? ' ' + resp.changes + STR.rescanChanges : ''));
+      }
+      renderWatchlist();
+      renderChanges();
+    });
+  }
+
+  function onExport() {
+    ShWatch.buildHtmlReport().then(function (html) {
+      var blob = new Blob([html], { type: 'text/html' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = STR.exportName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    });
+  }
+
+  function init() {
+    els.section = $('proSection');
+    if (!els.section) return;
+    els.locked = $('proLocked');
+    els.unlocked = $('proUnlocked');
+    els.chip = $('proChip');
+    els.msg = $('proMsg');
+    els.watchlist = $('proWatchlist');
+    els.changes = $('proChanges');
+    els.interval = $('proInterval');
+    els.notify = $('proNotify');
+    els.btnRescan = $('btnRescanNow');
+
+    // Price label comes from lib/extpay.js constants.
+    var priceEl = $('proPrice');
+    if (priceEl && typeof SH_PRICE_MONTHLY !== 'undefined') {
+      priceEl.textContent = SH_PRICE_MONTHLY + ' or ' + SH_PRICE_YEARLY;
+    }
+
+    // Hide the entire section when the feature flag is off.
+    if (typeof SH_PRO_ENABLED !== 'undefined' && !SH_PRO_ENABLED) {
+      els.section.style.display = 'none';
+      return;
+    }
+
+    sendMessage({ action: 'proGetStatus' }).then(function (resp) {
+      var paid = Boolean(resp && resp.paid);
+      els.locked.style.display = paid ? 'none' : 'block';
+      els.unlocked.style.display = paid ? 'block' : 'none';
+      if (paid) {
+        els.chip.classList.add('active');
+        renderWatchlist();
+        renderChanges();
+        loadPrefs();
+      }
+    });
+
+    $('btnProUpgrade').addEventListener('click', function () {
+      sendMessage({ action: 'proOpenPayment' });
+    });
+    $('btnWatchSite').addEventListener('click', onWatchSite);
+    els.btnRescan.addEventListener('click', onRescanNow);
+    $('btnExportReport').addEventListener('click', onExport);
+    els.interval.addEventListener('change', savePrefs);
+    els.notify.addEventListener('change', savePrefs);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

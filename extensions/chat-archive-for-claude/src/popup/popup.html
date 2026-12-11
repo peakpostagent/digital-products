@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chat Archive &amp; Search for Claude</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <img class="logo" src="../icons/icon48.png" alt="" width="24" height="24">
+    <h1 class="title">Chat Archive &amp; Search for Claude</h1>
+  </header>
+
+  <section class="stats" aria-live="polite">
+    <div class="stat">
+      <span class="stat-value" id="stat-count">&ndash;</span>
+      <span class="stat-label">chats archived</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value stat-value-small" id="stat-last">&ndash;</span>
+      <span class="stat-label">last archived</span>
+    </div>
+  </section>
+
+  <section class="actions">
+    <button id="btn-open-archive" class="btn btn-primary" type="button">Open archive</button>
+    <button id="btn-archive-current" class="btn btn-secondary" type="button">Archive current chat</button>
+  </section>
+
+  <p id="status" class="status" role="status"></p>
+
+  <footer class="footer">
+    <a id="privacy-link"
+       href="https://peakpostagent.github.io/digital-products/extensions/chat-archive-for-claude/store-listing/privacy-policy.html"
+       target="_blank" rel="noopener noreferrer">Privacy policy</a>
+    <p class="disclaimer">All data stays in your browser. Not affiliated with or endorsed by Anthropic.</p>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

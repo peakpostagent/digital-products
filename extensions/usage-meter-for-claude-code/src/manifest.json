@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Usage Meter for Claude Code",
+  "version": "1.0.0",
+  "description": "Session + weekly Claude usage limits on your toolbar badge (covers Claude Code CLI). Not affiliated with or endorsed by Anthropic.",
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": ["https://claude.ai/*"],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/settings/usage*"],
+      "js": ["content/usage-reader.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Usage Meter for Claude Code",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
