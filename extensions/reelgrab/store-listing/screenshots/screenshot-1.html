@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReelGrab screenshot 1 — 1280x800</title>
+<style>
+  /* Fixed CWS screenshot canvas: exactly 1280x800, no scrollbars.
+     The feed mock is deliberately NEUTRAL/generic — no Instagram UI,
+     logo, gradient, or layout recreation (trademark safety). */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(135deg, #0b1220 0%, #10243e 60%, #0d3b36 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e6edf7;
+  }
+
+  /* --- Headline --- */
+  .headline {
+    position: absolute; top: 56px; left: 80px; width: 460px;
+  }
+  .headline .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #5eead4; font-weight: 700; font-size: 18px; letter-spacing: 2px;
+  }
+  .headline h1 {
+    margin-top: 18px; font-size: 54px; line-height: 1.12; font-weight: 800;
+  }
+  .headline h1 em { color: #5eead4; font-style: normal; }
+  .headline p {
+    margin-top: 18px; font-size: 20px; line-height: 1.5; color: #8ba3c7;
+    max-width: 400px;
+  }
+
+  /* --- Neutral generic feed-card mock --- */
+  .feed-card {
+    position: absolute; top: 300px; left: 80px; width: 430px; z-index: 2;
+    background: #ffffff; border-radius: 16px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  }
+  .feed-head {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: #cbd5e1; }
+  .namebar { height: 12px; width: 120px; border-radius: 6px; background: #cbd5e1; }
+  .media {
+    position: relative; height: 300px;
+    /* abstract placeholder "photo": dusk sky + hills, pure CSS */
+    background:
+      radial-gradient(circle at 78% 24%, #fde68a 0 26px, transparent 27px),
+      linear-gradient(180deg, #fca5a5 0%, #f97362 34%, #7c5fa8 68%, #2d3a63 100%);
+  }
+  .media .hill1, .media .hill2 {
+    position: absolute; bottom: -40px; border-radius: 50%;
+  }
+  .hill1 { left: -80px; width: 380px; height: 150px; background: #1f2a4d; }
+  .hill2 { right: -90px; width: 420px; height: 120px; background: #16203d; }
+  .feed-foot { display: flex; gap: 10px; padding: 14px 16px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; background: #e2e8f0; }
+  .caption { flex: 1; align-self: center; height: 10px; border-radius: 5px; background: #e2e8f0; }
+
+  /* --- Injected ReelGrab buttons (the product shot) --- */
+  .rg-buttons {
+    position: absolute; top: 12px; right: 12px; display: flex; gap: 8px;
+  }
+  .rg-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(15,23,42,.78); color: #5eead4;
+    border-radius: 10px; padding: 9px 11px;
+    font-size: 15px; font-weight: 700;
+  }
+  .rg-btn.hot { background: #0d9488; color: #fff; }
+  .pointer {
+    position: absolute; top: 44px; right: 96px;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,.55));
+  }
+
+  /* --- Popup mock --- */
+  .popup {
+    position: absolute; top: 120px; right: 110px; width: 380px;
+    background: #111a2c; border: 1px solid #1e2a44; border-radius: 16px;
+    padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  }
+  .p-head { display: flex; align-items: center; justify-content: space-between; }
+  .p-brand { display: flex; align-items: center; gap: 10px; color: #5eead4; }
+  .p-brand strong { color: #e6edf7; font-size: 22px; }
+  .chip {
+    font-size: 12px; font-weight: 800; letter-spacing: 1.5px;
+    color: #5eead4; border: 1.5px solid #0d9488; border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .p-meter { margin-top: 22px; }
+  .p-meter .lbl { font-weight: 700; font-size: 16px; }
+  .track {
+    margin-top: 10px; height: 8px; border-radius: 999px; background: #1e2a44;
+  }
+  .fill {
+    width: 28%; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #0d9488, #5eead4);
+  }
+  .note { margin-top: 10px; color: #8ba3c7; font-size: 14px; }
+  .p-stats { display: flex; gap: 12px; margin-top: 20px; }
+  .stat {
+    flex: 1; background: #0b1220; border: 1px solid #1e2a44;
+    border-radius: 12px; padding: 14px; text-align: center;
+  }
+  .stat b { display: block; font-size: 26px; color: #5eead4; }
+  .stat span { color: #8ba3c7; font-size: 13px; }
+  .cta {
+    margin-top: 20px; background: #0d9488; color: #fff; text-align: center;
+    border-radius: 12px; padding: 14px; font-weight: 800; font-size: 16px;
+  }
+  .p-foot {
+    margin-top: 18px; border-top: 1px solid #1e2a44; padding-top: 12px;
+    color: #8ba3c7; font-size: 12px; line-height: 1.5;
+  }
+
+  /* --- Footer disclaimers --- */
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 24px;
+    text-align: center; color: #8ba3c7; font-size: 15px;
+  }
+
+  svg.glyph { display: block; }
+</style>
+</head>
+<body>
+
+  <div class="headline">
+    <span class="kicker">
+      <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" fill="none"
+           stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v10"/><path d="M7.5 9.5 12 14l4.5-4.5"/>
+        <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>
+      </svg>
+      REELGRAB
+    </span>
+    <h1>Save any video or photo in <em>one click</em>.</h1>
+    <p>A small save button appears on every post in your instagram.com feed. Click it — done. Files land in Downloads/ReelGrab with readable names.</p>
+  </div>
+
+  <!-- Neutral generic feed mock with the injected button -->
+  <div class="feed-card">
+    <div class="feed-head"><div class="avatar"></div><div class="namebar"></div></div>
+    <div class="media">
+      <div class="hill1"></div><div class="hill2"></div>
+      <div class="rg-buttons">
+        <span class="rg-btn hot">
+          <svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v10"/><path d="M7.5 9.5 12 14l4.5-4.5"/>
+            <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>
+          </svg>
+        </span>
+        <span class="rg-btn">
+          <svg class="glyph" viewBox="0 0 24 24" width="18" height="18" fill="none"
+               stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v10"/><path d="M7.5 9.5 12 14l4.5-4.5"/>
+            <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>
+          </svg>
+          All 4
+        </span>
+      </div>
+      <div class="pointer">
+        <!-- mouse-cursor arrow pointing at the save button -->
+        <svg viewBox="0 0 24 24" width="30" height="30">
+          <path d="M5 3l14 9-6.2 1.3L16 20l-3 1.4-3.2-6.6L5 19z"
+                fill="#ffffff" stroke="#0f172a" stroke-width="1.4"
+                transform="rotate(-70 12 12)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="feed-foot"><div class="dot"></div><div class="dot"></div><div class="caption"></div></div>
+  </div>
+
+  <!-- Popup mock -->
+  <div class="popup">
+    <div class="p-head">
+      <div class="p-brand">
+        <svg class="glyph" viewBox="0 0 24 24" width="26" height="26" fill="none"
+             stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v10"/><path d="M7.5 9.5 12 14l4.5-4.5"/>
+          <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>
+        </svg>
+        <strong>ReelGrab</strong>
+      </div>
+      <span class="chip">FREE</span>
+    </div>
+    <div class="p-meter">
+      <div class="lbl">Today: 7 of 25 bulk files used</div>
+      <div class="track"><div class="fill"></div></div>
+      <div class="note">Single-click saves are always free &amp; unlimited.</div>
+    </div>
+    <div class="p-stats">
+      <div class="stat"><b>218</b><span>single saves</span></div>
+      <div class="stat"><b>64</b><span>bulk files</span></div>
+    </div>
+    <div class="cta">Upgrade — $12/yr — unlimited bulk</div>
+    <div class="p-foot">
+      Not affiliated with Instagram or Meta.<br>
+      Download only content you own or have permission to save.
+    </div>
+  </div>
+
+  <div class="footer">
+    Not affiliated with Instagram or Meta &nbsp;&middot;&nbsp; Download only content you own or have permission to save
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ReelGrab</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="card">
+    <!-- Header: brand + plan chip -->
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-glyph" viewBox="0 0 24 24" width="22" height="22" fill="none"
+             stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+             stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v10"></path>
+          <path d="M7.5 9.5 12 14l4.5-4.5"></path>
+          <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"></path>
+        </svg>
+        <h1 id="brand-name">ReelGrab</h1>
+      </div>
+      <span id="plan-chip" class="chip chip-free">FREE</span>
+    </header>
+
+    <!-- Daily bulk meter (free users) / infinity note (Pro) -->
+    <section class="meter" id="meter-section">
+      <div class="meter-row">
+        <span id="meter-label">Today: 0 of 25 bulk files used</span>
+      </div>
+      <div class="bar" id="meter-bar-track">
+        <div class="bar-fill" id="meter-bar"></div>
+      </div>
+      <p class="meter-note" id="meter-note">Single-click saves are always free &amp; unlimited.</p>
+    </section>
+
+    <!-- Lifetime stats -->
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-num" id="stat-singles">0</span>
+        <span class="stat-label">single saves</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat-bulk">0</span>
+        <span class="stat-label">bulk files</span>
+      </div>
+    </section>
+
+    <!-- How to use -->
+    <section class="howto">
+      <h2>How to use</h2>
+      <ol id="howto-list">
+        <li>Browse instagram.com as usual.</li>
+        <li>Hover a post — a teal save button appears top-right.</li>
+        <li>Click it. The file lands in Downloads/ReelGrab.</li>
+      </ol>
+    </section>
+
+    <!-- Upgrade CTA (hidden for Pro) -->
+    <button id="upgrade-btn" class="upgrade" type="button">
+      Upgrade — $12/yr — unlimited bulk
+    </button>
+
+    <!-- Disclaimers -->
+    <footer class="footer">
+      <p id="disclaimer-affiliation">Not affiliated with Instagram or Meta.</p>
+      <p id="disclaimer-rights">Download only content you own or have permission to save.</p>
+    </footer>
+  </main>
+
+  <script src="../lib/limits.js"></script>
+  <script src="../lib/extpay.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

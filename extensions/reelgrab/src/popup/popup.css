@@ -1,0 +1,158 @@
+/* popup.css — ReelGrab popup. Own brand palette: teal on deep slate.
+   (Deliberately NOT the Catppuccin palette other portfolio popups use.) */
+
+:root {
+  --bg: #0b1220;        /* deep slate backdrop */
+  --card: #111a2c;      /* card surface */
+  --line: #1e2a44;      /* hairline borders */
+  --text: #e6edf7;      /* primary text */
+  --muted: #8ba3c7;     /* secondary text */
+  --teal: #0d9488;      /* brand teal */
+  --teal-soft: #5eead4; /* accents on dark */
+  --coral: #f97362;     /* secondary brand accent */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 320px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.card {
+  margin: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* --- Header --- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal-soft);
+}
+.brand h1 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.2px;
+}
+.chip {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.chip-free {
+  color: var(--teal-soft);
+  border: 1px solid var(--teal);
+}
+.chip-pro {
+  color: #06241f;
+  background: var(--teal-soft);
+  border: 1px solid var(--teal-soft);
+}
+
+/* --- Daily bulk meter --- */
+.meter-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), var(--teal-soft));
+  transition: width 0.3s ease;
+}
+.bar-fill.warn { background: var(--coral); }
+.meter-note {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* --- Lifetime stats --- */
+.stats {
+  display: flex;
+  gap: 10px;
+}
+.stat {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-num {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--teal-soft);
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* --- How to use --- */
+.howto h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.howto ol {
+  padding-left: 18px;
+  color: var(--text);
+}
+.howto li { margin-bottom: 3px; }
+
+/* --- Upgrade CTA --- */
+.upgrade {
+  border: none;
+  border-radius: 10px;
+  padding: 11px;
+  background: var(--teal);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.upgrade:hover { filter: brightness(1.15); }
+.upgrade.hidden { display: none; }
+
+/* --- Footer disclaimers --- */
+.footer {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ReelGrab screenshot 2 — 1280x800</title>
+<style>
+  /* Fixed CWS screenshot canvas: exactly 1280x800, no scrollbars. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(135deg, #0b1220 0%, #10243e 60%, #0d3b36 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e6edf7;
+  }
+
+  .top {
+    text-align: center; padding-top: 64px;
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #5eead4; font-weight: 700; font-size: 18px; letter-spacing: 2px;
+  }
+  h1 { margin-top: 16px; font-size: 48px; font-weight: 800; }
+  h1 em { color: #5eead4; font-style: normal; }
+  .sub { margin-top: 12px; color: #8ba3c7; font-size: 20px; }
+
+  .cols {
+    position: absolute; top: 258px; left: 120px; right: 120px;
+    display: flex; gap: 40px;
+  }
+  .col {
+    flex: 1; background: #111a2c; border: 1px solid #1e2a44;
+    border-radius: 18px; padding: 30px 34px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .col.pro { border: 1.5px solid #0d9488; }
+  .col-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .col-title { font-size: 26px; font-weight: 800; letter-spacing: 1px; }
+  .price { font-size: 22px; font-weight: 800; color: #5eead4; }
+  .price small { color: #8ba3c7; font-weight: 600; font-size: 15px; }
+  ul { list-style: none; margin-top: 24px; }
+  li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 19px; line-height: 1.45; margin-bottom: 16px;
+  }
+  li .tick { color: #5eead4; font-weight: 800; }
+  li b { color: #5eead4; }
+  .fine { margin-top: 8px; color: #8ba3c7; font-size: 15px; }
+
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 24px;
+    text-align: center; color: #8ba3c7; font-size: 15px;
+  }
+  svg.glyph { display: inline-block; vertical-align: -4px; }
+</style>
+</head>
+<body>
+
+  <div class="top">
+    <span class="kicker">
+      <svg class="glyph" viewBox="0 0 24 24" width="24" height="24" fill="none"
+           stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v10"/><path d="M7.5 9.5 12 14l4.5-4.5"/>
+        <path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>
+      </svg>
+      REELGRAB
+    </span>
+    <h1>The whole deal, <em>before</em> you install.</h1>
+    <div class="sub">No hidden paywall. No trial countdown. The price is right here.</div>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="col-head">
+        <span class="col-title">FREE</span>
+        <span class="price">$0 <small>forever</small></span>
+      </div>
+      <ul>
+        <li><span class="tick">&#10003;</span><span><b>Unlimited</b> single-click saves — videos, reels &amp; photos. Not a trial.</span></li>
+        <li><span class="tick">&#10003;</span><span><b>25 bulk files per day</b> with "Download All" on carousels.</span></li>
+        <li><span class="tick">&#10003;</span><span>No account, no login, no watermark.</span></li>
+      </ul>
+    </div>
+    <div class="col pro">
+      <div class="col-head">
+        <span class="col-title">PRO</span>
+        <span class="price">$12 <small>/ year, flat</small></span>
+      </div>
+      <ul>
+        <li><span class="tick">&#10003;</span><span><b>Unlimited</b> "Download All" bulk saves.</span></li>
+        <li><span class="tick">&#10003;</span><span>$12 covers the whole year — <b>cancel anytime</b>, one click.</span></li>
+        <li><span class="tick">&#10003;</span><span>Funds the maintenance promise: when instagram.com changes, the fix ships fast.</span></li>
+      </ul>
+      <div class="fine">Billing by ExtensionPay / Stripe — we never see your card.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Not affiliated with Instagram or Meta &nbsp;&middot;&nbsp; Download only content you own or have permission to save
+  </div>
+
+</body>
+</html>
