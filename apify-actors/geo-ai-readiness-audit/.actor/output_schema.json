@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "GEO / AI-Search Readiness Audit — Output",
+  "description": "Per-URL AI-search readiness report with score, grade, AI-crawler access matrix, and recommendations.",
   "properties": {
     "results": {
       "type": "string",

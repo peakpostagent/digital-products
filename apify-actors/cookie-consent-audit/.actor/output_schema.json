@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL cookie-consent report with grade, detected CMP vendors, pre-consent cookies, and GDPR issues.",
   "properties": {
     "results": {
       "type": "string",

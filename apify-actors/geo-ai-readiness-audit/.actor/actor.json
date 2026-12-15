@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "geo-ai-readiness-audit",
-  "title": "GEO Audit — llms.txt, AI Crawler Access & AI-Search Readiness",
+  "title": "GEO Audit \u2014 llms.txt, AI Crawler Access & AI-Search Readiness",
   "description": "Can ChatGPT, Perplexity & Claude see your site? Audits robots.txt access for 16 AI crawlers (GPTBot, PerplexityBot...), detects CDN-level AI blocking, checks llms.txt and no-JS content extractability, grades AI-search readiness A-F with prioritized fixes.",
   "version": "1.0",
   "buildTag": "latest",
@@ -10,7 +10,7 @@
   "readme": "../README.md",
   "categories": [
     "SEO_TOOLS",
-    "DEVELOPER_TOOLS"
+    "AI"
   ],
   "minMemoryMbytes": 256,
   "maxMemoryMbytes": 1024,

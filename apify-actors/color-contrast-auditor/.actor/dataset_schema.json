@@ -1,6 +1,100 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The audited page URL.",
+        "example": "https://example.com"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects.",
+        "example": "https://example.com/"
+      },
+      "httpStatus": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "HTTP status",
+        "description": "HTTP status code of the page response.",
+        "example": 200
+      },
+      "title": {
+        "type": "string",
+        "title": "Page title",
+        "description": "Document title of the audited page.",
+        "example": "Example Domain"
+      },
+      "grade": {
+        "type": "string",
+        "title": "Grade",
+        "description": "Letter grade (A+ to F) based on the WCAG AA pass rate.",
+        "example": "B"
+      },
+      "passRateAA": {
+        "type": "number",
+        "title": "AA pass rate",
+        "description": "Percentage of checked elements passing WCAG AA contrast.",
+        "example": 92.5
+      },
+      "passRateAAA": {
+        "type": "number",
+        "title": "AAA pass rate",
+        "description": "Percentage of checked elements passing WCAG AAA contrast.",
+        "example": 78.3
+      },
+      "elementsChecked": {
+        "type": "number",
+        "title": "Elements checked",
+        "description": "Number of text-bearing elements evaluated.",
+        "example": 148
+      },
+      "failAA": {
+        "type": "number",
+        "title": "AA failures",
+        "description": "Number of elements failing WCAG AA contrast.",
+        "example": 11
+      },
+      "failAAA": {
+        "type": "number",
+        "title": "AAA failures",
+        "description": "Number of elements failing WCAG AAA contrast.",
+        "example": 32
+      },
+      "worstOffenders": {
+        "type": "array",
+        "title": "Worst offenders",
+        "description": "Up to 25 elements with the lowest contrast ratios (selector, colors, ratio, pass flags)."
+      },
+      "allElements": {
+        "type": "array",
+        "title": "All elements",
+        "description": "Per-element contrast details (selector, colors, font size, ratio, AA/AAA flags), capped at 500."
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the audit.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when the page could not be audited (error items only).",
+        "example": "page.goto: Timeout 30000ms exceeded"
+      }
+    },
+    "required": [
+      "url",
+      "scannedAt"
+    ]
+  },
   "views": {
     "overview": {
       "title": "Contrast audit",

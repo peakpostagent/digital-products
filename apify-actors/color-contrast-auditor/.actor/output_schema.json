@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL WCAG color-contrast report with grade, AA/AAA pass rates, and failing elements.",
   "properties": {
     "results": {
       "type": "string",

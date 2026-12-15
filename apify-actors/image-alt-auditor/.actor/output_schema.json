@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL image alt-text audit with grade, pass rate, issue counts, and per-image flags.",
   "properties": {
     "results": {
       "type": "string",

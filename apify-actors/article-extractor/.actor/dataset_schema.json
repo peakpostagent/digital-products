@@ -1,6 +1,139 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The requested article URL.",
+        "example": "https://example.com/blog/post"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after following redirects.",
+        "example": "https://example.com/blog/post"
+      },
+      "httpStatus": {
+        "type": "number",
+        "title": "HTTP status",
+        "description": "HTTP status code of the response.",
+        "example": 200
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Title",
+        "description": "Article headline from JSON-LD, Open Graph, or the <title> tag.",
+        "example": "What Is Web Scraping?"
+      },
+      "author": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Author",
+        "description": "Article author name, when detectable.",
+        "example": "Jane Doe"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Published at",
+        "description": "Publication date from metadata (usually ISO 8601).",
+        "example": "2026-01-15T08:00:00Z"
+      },
+      "modifiedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Modified at",
+        "description": "Last-modified date from metadata, when present.",
+        "example": "2026-02-01T10:00:00Z"
+      },
+      "siteName": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Site name",
+        "description": "Site name from og:site_name, when present.",
+        "example": "Example Blog"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Language",
+        "description": "Language code from the <html lang> attribute.",
+        "example": "en"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Description",
+        "description": "Meta or Open Graph description of the article.",
+        "example": "A short intro to web scraping."
+      },
+      "topImage": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Top image",
+        "description": "URL of the article's lead image.",
+        "example": "https://example.com/img/cover.jpg"
+      },
+      "text": {
+        "type": "string",
+        "title": "Text",
+        "description": "Clean plain-text article body (noise stripped), capped at maxChars."
+      },
+      "wordCount": {
+        "type": "number",
+        "title": "Word count",
+        "description": "Number of words in the extracted text.",
+        "example": 1240
+      },
+      "readingTimeMinutes": {
+        "type": "number",
+        "title": "Reading time (min)",
+        "description": "Estimated reading time in minutes at ~220 wpm.",
+        "example": 6
+      },
+      "extractionSignals": {
+        "type": "object",
+        "title": "Extraction signals",
+        "description": "Booleans describing which metadata sources (JSON-LD, Open Graph) were found."
+      },
+      "scrapedAt": {
+        "type": "string",
+        "title": "Scraped at",
+        "description": "ISO 8601 timestamp of when the URL was processed.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when extraction failed (error items only).",
+        "example": "fetch failed"
+      }
+    },
+    "required": [
+      "url",
+      "scrapedAt"
+    ]
+  },
   "views": {
     "overview": {
       "title": "Articles",

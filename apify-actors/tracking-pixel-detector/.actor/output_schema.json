@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL tracker report: detected analytics and advertising pixels, categories, and compliance flags.",
   "properties": {
     "results": {
       "type": "string",

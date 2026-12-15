@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL structured-data validation report with grade, entity list, and rich-result eligibility.",
   "properties": {
     "results": {
       "type": "string",

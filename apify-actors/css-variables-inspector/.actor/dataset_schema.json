@@ -1,6 +1,92 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The inspected page URL.",
+        "example": "https://example.com"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects.",
+        "example": "https://example.com/"
+      },
+      "httpStatus": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "HTTP status",
+        "description": "HTTP status code of the page response.",
+        "example": 200
+      },
+      "totalDeclarations": {
+        "type": "number",
+        "title": "Total declarations",
+        "description": "Total number of CSS custom property declarations found.",
+        "example": 64
+      },
+      "rootCount": {
+        "type": "number",
+        "title": ":root variables",
+        "description": "Number of custom properties declared on :root or html.",
+        "example": 48
+      },
+      "otherScopeCount": {
+        "type": "number",
+        "title": "Scoped selectors",
+        "description": "Number of non-:root selectors that declare custom properties.",
+        "example": 6
+      },
+      "usedButNotDefinedCount": {
+        "type": "number",
+        "title": "Undefined references",
+        "description": "Number of var() references with no matching declaration.",
+        "example": 2
+      },
+      "root": {
+        "type": "object",
+        "title": ":root variables map",
+        "description": "Custom properties declared on :root/html, as a name-to-value map."
+      },
+      "byScope": {
+        "type": "object",
+        "title": "Scoped variables map",
+        "description": "Custom properties declared on other selectors, keyed by selector."
+      },
+      "usedButNotDefined": {
+        "type": "array",
+        "title": "Undefined variable names",
+        "description": "var() references that have no matching declaration on the page."
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the scan.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "scannerVersion": {
+        "type": "string",
+        "title": "Scanner version",
+        "description": "Version of the inspector logic that produced this row.",
+        "example": "1.0.0"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when the page could not be inspected (error items only).",
+        "example": "Inspect failed: page.goto: Timeout 30000ms exceeded"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
   "views": {
     "overview": {
       "title": "Variables",

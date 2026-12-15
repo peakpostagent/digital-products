@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL PWA installability report with grade, manifest and service-worker checks, and a criteria checklist.",
   "properties": {
     "results": {
       "type": "string",

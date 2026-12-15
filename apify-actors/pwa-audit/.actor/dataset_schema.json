@@ -1,6 +1,104 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The audited page URL.",
+        "example": "https://web.dev"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects.",
+        "example": "https://web.dev/"
+      },
+      "httpStatus": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "HTTP status",
+        "description": "HTTP status code of the page response.",
+        "example": 200
+      },
+      "grade": {
+        "type": "string",
+        "title": "Grade",
+        "description": "Letter grade (A+ to F) for PWA readiness.",
+        "example": "A"
+      },
+      "percentage": {
+        "type": "number",
+        "title": "Score %",
+        "description": "Weighted installability score from 0 to 100.",
+        "example": 92
+      },
+      "isInstallable": {
+        "type": "boolean",
+        "title": "Installable",
+        "description": "True when all critical Chrome installability criteria pass.",
+        "example": true
+      },
+      "manifestUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Manifest URL",
+        "description": "Resolved URL of the linked web app manifest; null when none.",
+        "example": "https://web.dev/manifest.json"
+      },
+      "manifest": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Manifest",
+        "description": "Parsed web app manifest JSON; null when missing or invalid."
+      },
+      "manifestError": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "title": "Manifest error",
+        "description": "Parse or fetch error for the manifest; null when it loaded cleanly."
+      },
+      "serviceWorker": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Service worker",
+        "description": "Service worker registration info: supported flag, registration count, scopes, active flag."
+      },
+      "checklist": {
+        "type": "array",
+        "title": "Checklist",
+        "description": "Per-criterion results (check name, passed, severity, weight)."
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the audit.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when the page could not be audited (error items only).",
+        "example": "page.goto: Timeout 30000ms exceeded"
+      }
+    },
+    "required": [
+      "url",
+      "scannedAt"
+    ]
+  },
   "views": {
     "overview": {
       "title": "PWA audit",

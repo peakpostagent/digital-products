@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL Core Web Vitals measurements (LCP, CLS, INP, FCP, TTFB) with statuses and an overall grade.",
   "properties": {
     "results": {
       "type": "string",

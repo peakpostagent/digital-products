@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Clean article JSON per URL: title, author, dates, plain text, word count, and reading time.",
   "properties": {
     "results": {
       "type": "string",

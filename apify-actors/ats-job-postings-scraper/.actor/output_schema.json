@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "One normalized job-posting row per job scraped from Greenhouse, Lever, Ashby, or Workable boards.",
   "properties": {
     "results": {
       "type": "string",

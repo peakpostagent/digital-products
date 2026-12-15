@@ -1,6 +1,122 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "string",
+        "title": "Row type",
+        "description": "Row kind: \"summary\" (one per run) or \"broken-link\" (one per broken link).",
+        "example": "broken-link"
+      },
+      "startUrl": {
+        "type": "string",
+        "title": "Start URL",
+        "description": "Crawl entry point (summary row).",
+        "example": "https://example.com"
+      },
+      "pagesCrawled": {
+        "type": "number",
+        "title": "Pages crawled",
+        "description": "Number of same-origin pages crawled (summary row).",
+        "example": 25
+      },
+      "linksChecked": {
+        "type": "number",
+        "title": "Links checked",
+        "description": "Number of unique links checked (summary row).",
+        "example": 230
+      },
+      "brokenCount": {
+        "type": "number",
+        "title": "Broken count",
+        "description": "Number of broken links found (summary row).",
+        "example": 4
+      },
+      "redirectCount": {
+        "type": "number",
+        "title": "Redirect count",
+        "description": "Number of links answering 3xx (summary row).",
+        "example": 12
+      },
+      "okCount": {
+        "type": "number",
+        "title": "OK count",
+        "description": "Number of links answering 2xx (summary row).",
+        "example": 214
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the crawl (summary and error rows).",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "href": {
+        "type": "string",
+        "title": "Link",
+        "description": "The checked link URL (broken-link row).",
+        "example": "https://example.com/missing-page"
+      },
+      "status": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "HTTP status",
+        "description": "HTTP status of the link check; null when the request failed (broken-link row).",
+        "example": 404
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects (broken-link row).",
+        "example": "https://example.com/missing-page"
+      },
+      "redirected": {
+        "type": "boolean",
+        "title": "Redirected",
+        "description": "True when the link redirected (broken-link row).",
+        "example": false
+      },
+      "isExternal": {
+        "type": "boolean",
+        "title": "External",
+        "description": "True when the link points off the start origin (broken-link row).",
+        "example": false
+      },
+      "isBroken": {
+        "type": "boolean",
+        "title": "Broken",
+        "description": "True when status is >= 400 or the request failed (broken-link row).",
+        "example": true
+      },
+      "referrers": {
+        "type": "array",
+        "title": "Referrers",
+        "description": "Up to 10 pages that link to this URL (broken-link row)."
+      },
+      "checkedAt": {
+        "type": "string",
+        "title": "Checked at",
+        "description": "ISO 8601 timestamp of the link check (broken-link row).",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The invalid start URL (error row only).",
+        "example": "not-a-url"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error code when the start URL was invalid (error row only).",
+        "example": "invalid-url"
+      }
+    },
+    "required": []
+  },
   "views": {
     "overview": {
       "title": "Link check",

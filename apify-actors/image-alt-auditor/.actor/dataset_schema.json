@@ -1,6 +1,82 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The audited page URL.",
+        "example": "https://example.com"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects.",
+        "example": "https://example.com/"
+      },
+      "httpStatus": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "title": "HTTP status",
+        "description": "HTTP status code of the page response.",
+        "example": 200
+      },
+      "grade": {
+        "type": "string",
+        "title": "Grade",
+        "description": "Letter grade (A+ to F) based on the alt-text pass rate.",
+        "example": "A"
+      },
+      "passRate": {
+        "type": "number",
+        "title": "Pass rate",
+        "description": "Percentage of images with no alt-text issues.",
+        "example": 87.5
+      },
+      "totalImages": {
+        "type": "number",
+        "title": "Total images",
+        "description": "Number of <img> tags found on the page.",
+        "example": 24
+      },
+      "goodImages": {
+        "type": "number",
+        "title": "Good images",
+        "description": "Number of images with no flags.",
+        "example": 21
+      },
+      "issues": {
+        "type": "object",
+        "title": "Issue counts",
+        "description": "Counts per issue type: missingAlt, emptyAltSuspect, decorativeShouldBeEmpty, altTooLong, filenameAsAlt."
+      },
+      "images": {
+        "type": "array",
+        "title": "Images",
+        "description": "Per-image details (src, alt, flags, severity), capped at 200."
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the audit.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when the page could not be fetched (error items only).",
+        "example": "fetch failed"
+      }
+    },
+    "required": [
+      "url",
+      "scannedAt"
+    ]
+  },
   "views": {
     "overview": {
       "title": "Alt-text audit",

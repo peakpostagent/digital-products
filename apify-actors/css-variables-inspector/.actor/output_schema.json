@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL inventory of CSS custom properties: :root and scoped variables plus undefined references.",
   "properties": {
     "results": {
       "type": "string",

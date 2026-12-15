@@ -1,6 +1,101 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The audited page URL.",
+        "example": "https://example.com"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects.",
+        "example": "https://example.com/"
+      },
+      "httpStatus": {
+        "type": "number",
+        "title": "HTTP status",
+        "description": "HTTP status code of the page response.",
+        "example": 200
+      },
+      "grade": {
+        "type": "string",
+        "title": "Grade",
+        "description": "Letter grade (A+ to F) for AI-search readiness.",
+        "example": "B"
+      },
+      "score": {
+        "type": "number",
+        "title": "Score",
+        "description": "AI-search readiness score from 0 to 100.",
+        "example": 75
+      },
+      "aiCrawlerAccess": {
+        "type": "object",
+        "title": "AI crawler access",
+        "description": "robots.txt access matrix for 16 known AI crawlers, with per-bot allowed flags and search-bot totals."
+      },
+      "uaBlockTest": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "UA block test",
+        "description": "Browser-UA vs GPTBot-UA status comparison detecting CDN/WAF-level AI blocking; null when the test was disabled."
+      },
+      "llmsTxt": {
+        "type": "object",
+        "title": "llms.txt",
+        "description": "Presence flags for /llms.txt and /llms-full.txt."
+      },
+      "contentExtractability": {
+        "type": "object",
+        "title": "Content extractability",
+        "description": "No-JS text metrics: word count, JS-shell detection, heading counts, semantic tags."
+      },
+      "structuredData": {
+        "type": "object",
+        "title": "Structured data",
+        "description": "JSON-LD types found and whether any are answer-engine friendly."
+      },
+      "contentSignals": {
+        "type": "object",
+        "title": "Content signals",
+        "description": "Title, meta description, canonical, published date, and author (E-E-A-T signals)."
+      },
+      "hasSitemap": {
+        "type": "boolean",
+        "title": "Sitemap",
+        "description": "True when a sitemap was declared or found at /sitemap.xml.",
+        "example": true
+      },
+      "recommendations": {
+        "type": "array",
+        "title": "Recommendations",
+        "description": "Prioritized list of issues and fixes (priority, issue, fix)."
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the audit.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when the page could not be audited (error items only).",
+        "example": "HTTP 403"
+      }
+    },
+    "required": [
+      "url",
+      "scannedAt"
+    ]
+  },
   "views": {
     "overview": {
       "title": "GEO Audit Results",
@@ -23,18 +118,48 @@
       "display": {
         "component": "table",
         "properties": {
-          "url": { "label": "URL", "format": "link" },
-          "grade": { "label": "Grade" },
-          "score": { "label": "Score /100" },
-          "aiCrawlerAccess.searchBotsAllowed": { "label": "AI search bots allowed" },
-          "aiCrawlerAccess.searchBotsTotal": { "label": "of total" },
-          "uaBlockTest.cdnBlocksAiBots": { "label": "CDN blocks AI", "format": "boolean" },
-          "llmsTxt.present": { "label": "llms.txt", "format": "boolean" },
-          "contentExtractability.wordsWithoutJs": { "label": "Words w/o JS" },
-          "contentExtractability.looksLikeJsShell": { "label": "JS shell", "format": "boolean" },
-          "structuredData.jsonLdTypes": { "label": "JSON-LD types" },
-          "hasSitemap": { "label": "Sitemap", "format": "boolean" },
-          "scannedAt": { "label": "Scanned at", "format": "date" }
+          "url": {
+            "label": "URL",
+            "format": "link"
+          },
+          "grade": {
+            "label": "Grade"
+          },
+          "score": {
+            "label": "Score /100"
+          },
+          "aiCrawlerAccess.searchBotsAllowed": {
+            "label": "AI search bots allowed"
+          },
+          "aiCrawlerAccess.searchBotsTotal": {
+            "label": "of total"
+          },
+          "uaBlockTest.cdnBlocksAiBots": {
+            "label": "CDN blocks AI",
+            "format": "boolean"
+          },
+          "llmsTxt.present": {
+            "label": "llms.txt",
+            "format": "boolean"
+          },
+          "contentExtractability.wordsWithoutJs": {
+            "label": "Words w/o JS"
+          },
+          "contentExtractability.looksLikeJsShell": {
+            "label": "JS shell",
+            "format": "boolean"
+          },
+          "structuredData.jsonLdTypes": {
+            "label": "JSON-LD types"
+          },
+          "hasSitemap": {
+            "label": "Sitemap",
+            "format": "boolean"
+          },
+          "scannedAt": {
+            "label": "Scanned at",
+            "format": "date"
+          }
         }
       }
     }

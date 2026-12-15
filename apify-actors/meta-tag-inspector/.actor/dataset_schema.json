@@ -1,6 +1,145 @@
 {
   "actorSpecification": 1,
-  "fields": {},
+  "fields": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "title": "URL",
+        "description": "The inspected page URL.",
+        "example": "https://example.com"
+      },
+      "finalUrl": {
+        "type": "string",
+        "title": "Final URL",
+        "description": "URL after redirects.",
+        "example": "https://example.com/"
+      },
+      "httpStatus": {
+        "type": "number",
+        "title": "HTTP status",
+        "description": "HTTP status code of the page response.",
+        "example": 200
+      },
+      "seoScore": {
+        "type": "number",
+        "title": "SEO score",
+        "description": "0-100 completeness score over 10 core metadata fields.",
+        "example": 80
+      },
+      "title": {
+        "type": "string",
+        "title": "Title",
+        "description": "Contents of the <title> tag.",
+        "example": "Example Domain"
+      },
+      "titleLength": {
+        "type": "number",
+        "title": "Title length",
+        "description": "Character length of the title.",
+        "example": 14
+      },
+      "titleWarning": {
+        "type": "string",
+        "title": "Title warning",
+        "description": "Warning when the title exceeds 60 characters; empty otherwise.",
+        "example": ""
+      },
+      "description": {
+        "type": "string",
+        "title": "Description",
+        "description": "Meta description content.",
+        "example": "This domain is for use in examples."
+      },
+      "descriptionLength": {
+        "type": "number",
+        "title": "Description length",
+        "description": "Character length of the meta description.",
+        "example": 35
+      },
+      "descriptionWarning": {
+        "type": "string",
+        "title": "Description warning",
+        "description": "Warning when the description exceeds 160 characters; empty otherwise.",
+        "example": ""
+      },
+      "canonical": {
+        "type": "string",
+        "title": "Canonical",
+        "description": "Canonical link URL; empty when absent.",
+        "example": "https://example.com/"
+      },
+      "canonicalDiffers": {
+        "type": [
+          "boolean",
+          "string"
+        ],
+        "title": "Canonical differs",
+        "description": "True when the canonical URL differs from the fetched URL; empty string when no canonical tag is present."
+      },
+      "robots": {
+        "type": "string",
+        "title": "Robots",
+        "description": "Content of the robots meta tag; empty when absent.",
+        "example": "index, follow"
+      },
+      "viewport": {
+        "type": "string",
+        "title": "Viewport",
+        "description": "Content of the viewport meta tag; empty when absent.",
+        "example": "width=device-width, initial-scale=1"
+      },
+      "charset": {
+        "type": "string",
+        "title": "Charset",
+        "description": "Declared character set; empty when absent.",
+        "example": "utf-8"
+      },
+      "favicon": {
+        "type": "string",
+        "title": "Favicon",
+        "description": "Resolved favicon URL; empty when absent.",
+        "example": "https://example.com/favicon.ico"
+      },
+      "openGraph": {
+        "type": "object",
+        "title": "Open Graph",
+        "description": "og:title, og:description, og:image, og:url, og:type, and og:site_name values."
+      },
+      "twitterCards": {
+        "type": "object",
+        "title": "Twitter Cards",
+        "description": "twitter:card, twitter:title, twitter:description, and twitter:image values."
+      },
+      "presentFields": {
+        "type": "object",
+        "title": "Present fields",
+        "description": "Boolean map of which of the 10 scored metadata fields are present."
+      },
+      "scannedAt": {
+        "type": "string",
+        "title": "Scanned at",
+        "description": "ISO 8601 timestamp of the scan.",
+        "example": "2026-12-14T09:00:00.000Z"
+      },
+      "scannerVersion": {
+        "type": "string",
+        "title": "Scanner version",
+        "description": "Version of the inspector logic that produced this row.",
+        "example": "1.0.0"
+      },
+      "error": {
+        "type": "string",
+        "title": "Error",
+        "description": "Error message when the page could not be fetched (error items only).",
+        "example": "Fetch failed: getaddrinfo ENOTFOUND"
+      }
+    },
+    "required": [
+      "url"
+    ]
+  },
   "views": {
     "overview": {
       "title": "SEO results",

@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL SEO metadata report: title, description, canonical, Open Graph, Twitter Cards, and SEO score.",
   "properties": {
     "results": {
       "type": "string",

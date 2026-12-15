@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL report on HTTP protocol version, compression, caching headers, and HTTPS/HSTS, with grade.",
   "properties": {
     "results": {
       "type": "string",

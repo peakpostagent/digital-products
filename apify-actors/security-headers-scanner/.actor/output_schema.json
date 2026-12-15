@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-URL security-header grade report with per-header status and recommendations.",
   "properties": {
     "results": {
       "type": "string",

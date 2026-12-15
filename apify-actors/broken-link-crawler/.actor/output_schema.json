@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "A crawl summary row plus one row per broken link found, with status codes and referrer pages.",
   "properties": {
     "results": {
       "type": "string",

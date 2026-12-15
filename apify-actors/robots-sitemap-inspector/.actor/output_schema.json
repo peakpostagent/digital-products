@@ -1,6 +1,7 @@
 {
   "actorOutputSchemaVersion": 1,
   "title": "Output",
+  "description": "Per-site robots.txt and sitemap health report with grade, URL counts, and issues.",
   "properties": {
     "results": {
       "type": "string",
