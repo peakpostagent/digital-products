@@ -10,7 +10,7 @@ Hi Apify team,
 
 I publish 15 public, monetized Actors under the username **pattonholdings** (userId: 4DyRexVA4uWNgoEYR), and none of them appear in Apify Store search — including exact-name searches — even though they've been public for over 3 months.
 
-What I've verified (Console + API, October 21):
+What I've verified (Console + API, most recently December 15):
 
 - All 15 Actors are `isPublic: true` with monetization **Active** (pay-per-event, since July 1, 2026) and `categories` set
 - **Beneficiary/payout details are complete** (PayPal) in Edit billing details
@@ -18,8 +18,10 @@ What I've verified (Console + API, October 21):
 - All run with LIMITED_PERMISSIONS, no standby; Display information, Input schema, and Actor permissions all show green checks on the Publication tab
 - My public profile is enabled and live (apify.com/pattonholdings), Store terms accepted (first Actor published through the Console wizard on July 2, 2026, the rest via API)
 - Example: searching the Store for "security headers" or even "pattonholdings" returns zero of my Actors, while `https://apify.com/pattonholdings/security-headers-scanner` loads fine directly
+- **The public Store API confirms the gap is total and account-specific:** `GET https://api.apify.com/v2/store?username=pattonholdings` returns `total: 0`, while the same query for other creators' usernames returns their full catalogs. So all 15 Actors are `isPublic: true` with live listing pages (HTTP 200), yet absent from the Store index entirely
+- Output schemas are now deployed on all 15 Actors (added December), and all 15 were rebuilt successfully December 10 — the index did not pick them up after rebuild either
 
-The only incomplete item I can find is the optional Output schema (currently being added).
+One possible cause I'd like you to check: publishing Actor #16 is blocked by `more-public-actors-require-verified-owner`, so owner identity verification is pending on my side. If incomplete verification also silently removes already-public Actors from the Store index (while leaving them isPublic), that would explain everything — please confirm whether that's the behavior.
 
 Questions:
 
