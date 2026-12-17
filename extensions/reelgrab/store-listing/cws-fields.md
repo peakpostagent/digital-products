@@ -57,8 +57,9 @@ https://peakpostagent.github.io/digital-products/
 
 ### Support URL
 ```
-mailto:peakpostagent@gmail.com
+https://peakpostagent.github.io/digital-products/
 ```
+(CWS rejects `mailto:` URLs here — "Support URL is not valid." Support email stays in the description text.)
 
 ### Mature content
 ```
@@ -146,3 +147,16 @@ Public
 ```
 All regions
 ```
+
+---
+
+## Submission record
+
+- **2026-12-17**: Submitted to CWS. Item ID `nhhemcicjnjcmifiojfmbhiaonnmjfnd`,
+  status "Pending review", auto-publish on approval checked. Slot freed by
+  unpublishing Regex Tester (2 users). Support URL submitted as the GitHub
+  Pages homepage (mailto rejected by the form).
+- **2026-12-17**: Registered on ExtensionPay — permanent ID `reelgrab`, plan
+  $12 USD/year (nickname `pro-yearly`), Stripe price
+  `price_1UnhkuIIicnlwjANFC5axcDn` on the connected PEAKPOST Stripe account.
+  Money pipeline complete; extension runs pure-free until review approves.
