@@ -14,6 +14,34 @@
     </select>
   </div>
 
+  <!-- Pro toolbar: token export + snapshots (gated by subscription) -->
+  <div class="pro-bar">
+    <span class="pro-chip" id="pro-chip">PRO</span>
+    <select id="pro-format" title="Export format">
+      <option value="css">CSS</option>
+      <option value="scss">SCSS</option>
+      <option value="json">JSON</option>
+    </select>
+    <button id="pro-copy-btn" title="Copy the page's design tokens to the clipboard">Copy tokens</button>
+    <button id="pro-download-btn" title="Download the page's design tokens as a file">&#8681;</button>
+    <button id="pro-snapshot-btn" title="Save a palette snapshot for this site">Snapshot</button>
+    <button id="pro-compare-btn" title="Compare the live page against the last snapshot">Compare</button>
+  </div>
+
+  <!-- Upgrade banner (shown to free users when they tap a Pro control) -->
+  <div id="pro-upgrade" class="pro-upgrade hidden">
+    <div class="pro-upgrade-title">CSS Variables Inspector Pro</div>
+    <div class="pro-upgrade-text">
+      Export your page's design tokens as CSS, SCSS, or JSON, save palette
+      snapshots per site, and see exactly which variables changed since your
+      last snapshot. <span id="pro-price"></span>
+    </div>
+    <button id="pro-upgrade-btn">Upgrade</button>
+  </div>
+
+  <!-- Pro output area (snapshot confirmations and diffs) -->
+  <div id="pro-output" class="pro-output hidden"></div>
+
   <!-- Status message (shown when no element is selected) -->
   <div id="status-message" class="status-message">
     Select an element to inspect its CSS variables.
@@ -30,6 +58,8 @@
     <a href="https://peakpost.gumroad.com" target="_blank" rel="noopener">More from PeakPost &rarr;</a>
   </div>
 
+  <script src="../lib/extpay.js"></script>
+  <script src="../lib/pro.js"></script>
   <script src="panel.js"></script>
 </body>
 </html>

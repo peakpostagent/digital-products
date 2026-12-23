@@ -310,3 +310,124 @@ body {
   opacity: 1;
   text-decoration: underline;
 }
+
+/* ===== Pro bar ===== */
+.pro-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fcfbff;
+  flex-wrap: wrap;
+}
+
+.pro-chip {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #7c3aed;
+  border: 1px solid #c4b5fd;
+  border-radius: 3px;
+  padding: 1px 4px;
+  background: #f5f3ff;
+}
+
+.pro-chip.active {
+  color: #fff;
+  background: #7c3aed;
+  border-color: #7c3aed;
+}
+
+.pro-bar select,
+.pro-bar button {
+  padding: 3px 7px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 11px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pro-bar button:hover {
+  border-color: #7c3aed;
+  color: #7c3aed;
+}
+
+/* ===== Upgrade banner ===== */
+.pro-upgrade {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #f5f3ff;
+}
+
+.pro-upgrade.hidden {
+  display: none;
+}
+
+.pro-upgrade-title {
+  font-weight: 700;
+  font-size: 12px;
+  color: #5b21b6;
+  margin-bottom: 4px;
+}
+
+.pro-upgrade-text {
+  font-size: 11px;
+  color: #444;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+#pro-upgrade-btn {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 4px;
+  background: #7c3aed;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#pro-upgrade-btn:hover {
+  background: #6d28d9;
+}
+
+/* ===== Pro output (confirmations + diffs) ===== */
+.pro-output {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e0e0e0;
+  background: #fafafa;
+  font-size: 11px;
+  color: #333;
+}
+
+.pro-output.hidden {
+  display: none;
+}
+
+.pro-diff-header {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #555;
+}
+
+.pro-diff-row {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
+.pro-diff-sign {
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.pro-diff-row.added .pro-diff-sign { color: #16a34a; }
+.pro-diff-row.removed .pro-diff-sign { color: #dc2626; }
+.pro-diff-row.changed .pro-diff-sign { color: #d97706; }
+.pro-diff-row.more { color: #888; font-style: italic; }

@@ -679,3 +679,286 @@ function loadPreferences() {
     }
   });
 }
+
+/* ===================================================================== */
+/* ===== Pro: design token export, palette snapshots, change diffs ===== */
+/* ===================================================================== */
+/* Requires lib/extpay.js (CviPro, price constants) and lib/pro.js
+ * (CviTokens), both loaded before this script in panel.html.
+ * DevTools pages cannot use chrome.tabs, so payment actions are delegated
+ * to the service worker via chrome.runtime.sendMessage. */
+
+(function () {
+  /* User-facing strings — kept together for easy editing. */
+  var STR = {
+    noVars: 'No CSS variables found on this page.',
+    gatherFailed: 'Could not read the page (try reopening DevTools).',
+    copied: function (n, fmt) { return 'Copied ' + n + ' tokens as ' + fmt.toUpperCase(); },
+    downloaded: function (n, fmt) { return 'Downloaded ' + n + ' tokens as ' + fmt.toUpperCase(); },
+    snapshotFirst: function (n) { return 'Snapshot saved — ' + n + ' variables. Save another later to see what changed.'; },
+    snapshotNoChange: function (n) { return 'Snapshot saved — ' + n + ' variables. No changes since the last snapshot.'; },
+    noSnapshot: 'No snapshot saved for this site yet. Click Snapshot first.',
+    compareNoChange: 'No changes since the last snapshot.'
+  };
+
+  var isPro = false;
+  var els = {};
+
+  /**
+   * Gathers every CSS custom property declared on the page: all readable
+   * stylesheet rules plus inline styles on <html> and <body>. Values are
+   * resolved against :root's computed style, falling back to the raw
+   * declared value for variables scoped to non-root selectors.
+   * Serialized and executed in the inspected page via eval().
+   */
+  function gatherPageVariables() {
+    var vars = {};
+    var rootStyle = window.getComputedStyle(document.documentElement);
+
+    function record(name, rawValue) {
+      if (vars[name] !== undefined) return;
+      var resolved = rootStyle.getPropertyValue(name).trim();
+      vars[name] = resolved || (rawValue || '').trim();
+    }
+
+    /* Stylesheet rules (cross-origin sheets throw and are skipped) */
+    var sheets = document.styleSheets;
+    for (var s = 0; s < sheets.length; s++) {
+      try {
+        var rules = sheets[s].cssRules || sheets[s].rules;
+        if (!rules) continue;
+        for (var r = 0; r < rules.length; r++) {
+          var rule = rules[r];
+          if (!rule.style) continue;
+          for (var p = 0; p < rule.style.length; p++) {
+            var prop = rule.style[p];
+            if (prop.indexOf('--') === 0) {
+              record(prop, rule.style.getPropertyValue(prop));
+            }
+          }
+        }
+      } catch (e) { /* cross-origin */ }
+    }
+
+    /* Inline styles on html/body */
+    var inlineHosts = [document.documentElement, document.body];
+    for (var h = 0; h < inlineHosts.length; h++) {
+      var el = inlineHosts[h];
+      if (!el || !el.style) continue;
+      for (var i = 0; i < el.style.length; i++) {
+        var iprop = el.style[i];
+        if (iprop.indexOf('--') === 0) {
+          record(iprop, el.style.getPropertyValue(iprop));
+        }
+      }
+    }
+
+    return {
+      origin: location.origin,
+      vars: vars,
+      count: Object.keys(vars).length
+    };
+  }
+
+  /**
+   * Run gatherPageVariables in the inspected page.
+   * @param {Function} cb — cb(result|null)
+   */
+  function fetchPageVariables(cb) {
+    chrome.devtools.inspectedWindow.eval(
+      '(' + gatherPageVariables.toString() + ')()',
+      function (result, error) {
+        if (error || !result) { cb(null); return; }
+        cb(result);
+      }
+    );
+  }
+
+  /**
+   * Check the subscription with the service worker; fall back to the
+   * storage cache if the worker is unreachable.
+   */
+  function checkPaid(cb) {
+    try {
+      chrome.runtime.sendMessage({ action: 'proGetStatus' }, function (resp) {
+        if (chrome.runtime.lastError || !resp) {
+          CviPro.isPaidCached(null).then(cb);
+          return;
+        }
+        cb(Boolean(resp.paid));
+      });
+    } catch (e) {
+      CviPro.isPaidCached(null).then(cb);
+    }
+  }
+
+  /** Show a short message in the Pro output area. */
+  function showOutput(text) {
+    els.output.textContent = text;
+    els.output.classList.remove('hidden');
+  }
+
+  /** Render a diff into the Pro output area. */
+  function showDiff(diff, since) {
+    els.output.innerHTML = '';
+    els.output.classList.remove('hidden');
+
+    var header = document.createElement('div');
+    header.className = 'pro-diff-header';
+    header.textContent = diff.added.length + ' added · ' +
+      diff.removed.length + ' removed · ' +
+      diff.changed.length + ' changed' +
+      (since ? ' since ' + new Date(since).toLocaleString() : '');
+    els.output.appendChild(header);
+
+    function addRow(cls, sign, text) {
+      var row = document.createElement('div');
+      row.className = 'pro-diff-row ' + cls;
+      var signEl = document.createElement('span');
+      signEl.className = 'pro-diff-sign';
+      signEl.textContent = sign;
+      row.appendChild(signEl);
+      var textEl = document.createElement('span');
+      textEl.textContent = text;
+      row.appendChild(textEl);
+      els.output.appendChild(row);
+    }
+
+    var MAX_ROWS = 40;
+    var shown = 0;
+    diff.added.forEach(function (d) {
+      if (shown++ < MAX_ROWS) addRow('added', '+', d.name + ': ' + d.value);
+    });
+    diff.removed.forEach(function (d) {
+      if (shown++ < MAX_ROWS) addRow('removed', '−', d.name + ': ' + d.value);
+    });
+    diff.changed.forEach(function (d) {
+      if (shown++ < MAX_ROWS) addRow('changed', '~', d.name + ': ' + d.from + ' → ' + d.to);
+    });
+    if (shown > MAX_ROWS) {
+      addRow('more', '…', (shown - MAX_ROWS) + ' more not shown');
+    }
+  }
+
+  /**
+   * Gate a Pro action: run it when paid, otherwise show the upgrade banner.
+   */
+  function gated(action) {
+    return function () {
+      els.upgrade.classList.add('hidden');
+      checkPaid(function (paid) {
+        isPro = paid;
+        els.chip.classList.toggle('active', paid);
+        if (!paid) {
+          els.output.classList.add('hidden');
+          els.upgrade.classList.remove('hidden');
+          return;
+        }
+        action();
+      });
+    };
+  }
+
+  /* ---- Pro actions (run only when paid) ---- */
+
+  function onCopyTokens() {
+    fetchPageVariables(function (page) {
+      if (!page) { showOutput(STR.gatherFailed); return; }
+      if (!page.count) { showOutput(STR.noVars); return; }
+      var format = els.format.value;
+      copyToClipboard(CviTokens.buildExport(format, page.vars));
+      showOutput(STR.copied(page.count, format));
+    });
+  }
+
+  function onDownloadTokens() {
+    fetchPageVariables(function (page) {
+      if (!page) { showOutput(STR.gatherFailed); return; }
+      if (!page.count) { showOutput(STR.noVars); return; }
+      var format = els.format.value;
+      var text = CviTokens.buildExport(format, page.vars);
+      var mime = format === 'json' ? 'application/json' : 'text/plain';
+      var blob = new Blob([text], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = CviTokens.exportFilename(format, page.origin);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      showOutput(STR.downloaded(page.count, format));
+    });
+  }
+
+  function onSnapshot() {
+    fetchPageVariables(function (page) {
+      if (!page) { showOutput(STR.gatherFailed); return; }
+      if (!page.count) { showOutput(STR.noVars); return; }
+      CviTokens.saveSnapshot(page.origin, page.vars).then(function (res) {
+        if (!res.prev) {
+          showOutput(STR.snapshotFirst(page.count));
+          return;
+        }
+        var diff = CviTokens.diffVars(res.prev.vars, page.vars);
+        if (!diff) {
+          showOutput(STR.snapshotNoChange(page.count));
+          return;
+        }
+        showDiff(diff, res.prev.at);
+      });
+    });
+  }
+
+  function onCompare() {
+    fetchPageVariables(function (page) {
+      if (!page) { showOutput(STR.gatherFailed); return; }
+      CviTokens.getLatestSnapshot(page.origin).then(function (snap) {
+        if (!snap) { showOutput(STR.noSnapshot); return; }
+        var diff = CviTokens.diffVars(snap.vars, page.vars);
+        if (!diff) { showOutput(STR.compareNoChange); return; }
+        showDiff(diff, snap.at);
+      });
+    });
+  }
+
+  /* ---- Wiring ---- */
+
+  function init() {
+    els.bar = document.querySelector('.pro-bar');
+    if (!els.bar) return;
+    els.chip = document.getElementById('pro-chip');
+    els.format = document.getElementById('pro-format');
+    els.upgrade = document.getElementById('pro-upgrade');
+    els.output = document.getElementById('pro-output');
+
+    /* Hide the whole Pro surface when the feature flag is off. */
+    if (typeof CVI_PRO_ENABLED !== 'undefined' && !CVI_PRO_ENABLED) {
+      els.bar.style.display = 'none';
+      return;
+    }
+
+    var priceEl = document.getElementById('pro-price');
+    if (priceEl && typeof CVI_PRICE_MONTHLY !== 'undefined') {
+      priceEl.textContent = CVI_PRICE_MONTHLY + ' or ' + CVI_PRICE_YEARLY + '.';
+    }
+
+    document.getElementById('pro-copy-btn').addEventListener('click', gated(onCopyTokens));
+    document.getElementById('pro-download-btn').addEventListener('click', gated(onDownloadTokens));
+    document.getElementById('pro-snapshot-btn').addEventListener('click', gated(onSnapshot));
+    document.getElementById('pro-compare-btn').addEventListener('click', gated(onCompare));
+    document.getElementById('pro-upgrade-btn').addEventListener('click', function () {
+      try {
+        chrome.runtime.sendMessage({ action: 'proOpenPayment' });
+      } catch (e) { /* worker unreachable — nothing to do */ }
+    });
+
+    /* Initial, silent status check to light up the chip for subscribers. */
+    checkPaid(function (paid) {
+      isPro = paid;
+      els.chip.classList.toggle('active', paid);
+    });
+  }
+
+  init();
+})();
