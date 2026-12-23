@@ -45,7 +45,8 @@ function startRecording(msg) {
     return maybeGetMic(msg.options).then(function (mic) {
       var stream = mixStreams(desktop, mic);
       var mimeType = PeakRecFormat.pickMimeType(
-        MediaRecorder.isTypeSupported.bind(MediaRecorder)
+        MediaRecorder.isTypeSupported.bind(MediaRecorder),
+        msg.options && msg.options.format
       );
       startedAt = Date.now();
 

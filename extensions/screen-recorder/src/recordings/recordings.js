@@ -48,6 +48,7 @@ function buildRow(rec, activeId) {
   var stats = [];
   if (rec.duration) stats.push(PeakRecFormat.formatDuration(rec.duration));
   if (rec.bytes) stats.push(PeakRecFormat.formatBytes(rec.bytes));
+  stats.push(PeakRecFormat.extForMime(rec.mimeType).toUpperCase());
   row.querySelector('.rec-stats').textContent = stats.join(' \u00b7 ');
 
   var flag = row.querySelector('.rec-flag');

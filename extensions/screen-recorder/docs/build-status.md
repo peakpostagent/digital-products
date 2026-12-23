@@ -16,14 +16,25 @@ Core recording pipeline, free tier:
 - Permissions kept minimal: desktopCapture, offscreen, storage. No hosts.
 - 11/11 unit tests (format helpers).
 
+## Session 2 — 2026-12-23 (done)
+**MP4 — shipped as native recording, not post-export.** Chrome's MediaRecorder
+muxes MP4 (H.264 + AAC) natively since mid-2024 (~126); verified true in the
+user's real Chrome 158 (`isTypeSupported('video/mp4;codecs="avc1.64001f,mp4a.40.2"')`).
+So PeakRec records straight to MP4 — no transcoder, no vendored demuxer, the
+file is done the instant recording stops, and chunked crash-proof persistence
+works identically (fragmented MP4 concatenates like WebM).
+- Popup format select (MP4 default / WebM "smaller files"); the MP4 option
+  self-disables on pre-126 Chrome and recording falls back to WebM silently.
+- `pickMimeType(isSupported, preferredFormat)` with mp4→webm fall-through;
+  `mp4Supported()` drives the UI. 16/16 tests. v0.2.0.
+- Old-Chrome users simply get WebM — no minimum_chrome_version pin needed.
+
 ## Remaining sessions
-2. **MP4 export** (the headline feature) — WebCodecs re-encode of the stored
-   WebM into MP4 via a vendored muxer, as an "Export MP4" action in the
-   library. Progress UI; keep WebM download as the instant path.
 3. **Manual test pass + polish** — load unpacked, record screen/window/tab,
    kill the browser mid-recording and verify recovery, mic mix, badge state.
-   Known risks to verify: `chooseDesktopMedia` callback from a suspended-then-
-   woken SW; streamId consumption in the offscreen doc on Windows.
+   Verify: MP4 file seekability/duration in players (fMP4 output), mixed
+   AudioContext audio under AAC, `chooseDesktopMedia` callback from a
+   suspended-then-woken SW; streamId consumption in offscreen on Windows.
 4. **Store listing** — artwork via `tools/extension-artwork`, screenshots,
    description, privacy ("no data collected" — fully local), build-zip.ps1.
    Needs a free CWS slot (Pay Decoder unpublish queued).

@@ -7,16 +7,42 @@ describe('pickMimeType', () => {
     expect(PeakRecFormat.pickMimeType(supported)).toBe('video/webm;codecs=vp8,opus');
   });
 
-  it('prefers vp9 when everything is supported', () => {
+  it('prefers vp9 webm when no format preference is given', () => {
     expect(PeakRecFormat.pickMimeType(() => true)).toBe('video/webm;codecs=vp9,opus');
+  });
+
+  it('prefers high-profile H.264 MP4 when mp4 is requested and supported', () => {
+    expect(PeakRecFormat.pickMimeType(() => true, 'mp4'))
+      .toBe('video/mp4;codecs="avc1.64001f,mp4a.40.2"');
+  });
+
+  it('falls through mp4 candidates to webm on older Chrome', () => {
+    const webmOnly = (t) => t.indexOf('video/webm') === 0;
+    expect(PeakRecFormat.pickMimeType(webmOnly, 'mp4')).toBe('video/webm;codecs=vp9,opus');
+  });
+
+  it('never offers mp4 when the user chose webm', () => {
+    expect(PeakRecFormat.pickMimeType(() => true, 'webm')).toBe('video/webm;codecs=vp9,opus');
   });
 
   it('falls back to plain webm when nothing matches', () => {
     expect(PeakRecFormat.pickMimeType(() => false)).toBe('video/webm');
+    expect(PeakRecFormat.pickMimeType(() => false, 'mp4')).toBe('video/webm');
   });
 
   it('treats a throwing checker as unsupported', () => {
     expect(PeakRecFormat.pickMimeType(() => { throw new Error('boom'); })).toBe('video/webm');
+  });
+});
+
+describe('mp4Supported', () => {
+  it('is true when any mp4 candidate records', () => {
+    expect(PeakRecFormat.mp4Supported((t) => t === 'video/mp4')).toBe(true);
+  });
+
+  it('is false on webm-only browsers and with throwing checkers', () => {
+    expect(PeakRecFormat.mp4Supported((t) => t.indexOf('video/webm') === 0)).toBe(false);
+    expect(PeakRecFormat.mp4Supported(() => { throw new Error('boom'); })).toBe(false);
   });
 });
 

@@ -5,7 +5,8 @@ var STR = {
   errCancelled: '', // picker cancelled — not an error worth showing
   errAlready: 'A recording is already running.',
   errStartFailed: 'Could not start recording: ',
-  errStopFailed: 'Could not stop the recording. Try the Stop sharing bar on screen.'
+  errStopFailed: 'Could not stop the recording. Try the Stop sharing bar on screen.',
+  mp4Unavailable: 'MP4 — needs a newer Chrome'
 };
 // --------------------------------
 
@@ -15,6 +16,7 @@ var startBtn = document.getElementById('start-btn');
 var stopBtn = document.getElementById('stop-btn');
 var optMic = document.getElementById('opt-mic');
 var optSystemAudio = document.getElementById('opt-system-audio');
+var optFormat = document.getElementById('opt-format');
 var micHint = document.getElementById('mic-hint');
 var recTimer = document.getElementById('rec-timer');
 var errorBox = document.getElementById('error-box');
@@ -25,10 +27,20 @@ var timerHandle = null;
 init();
 
 function init() {
-  // Restore saved toggle preferences.
-  chrome.storage.local.get({ micEnabled: false, systemAudioEnabled: true }).then(function (prefs) {
+  // MP4 needs Chrome ~126+ (mid-2024). On older Chrome, lock the select to WebM.
+  var mp4Ok = PeakRecFormat.mp4Supported(MediaRecorder.isTypeSupported.bind(MediaRecorder));
+  if (!mp4Ok) {
+    var mp4Option = optFormat.querySelector('option[value="mp4"]');
+    mp4Option.disabled = true;
+    mp4Option.textContent = STR.mp4Unavailable;
+  }
+
+  // Restore saved preferences. MP4 is the default where supported —
+  // it was the incumbent's most-requested missing feature.
+  chrome.storage.local.get({ micEnabled: false, systemAudioEnabled: true, format: 'mp4' }).then(function (prefs) {
     optMic.checked = prefs.micEnabled;
     optSystemAudio.checked = prefs.systemAudioEnabled;
+    optFormat.value = (prefs.format === 'mp4' && !mp4Ok) ? 'webm' : prefs.format;
     refreshMicHint();
   });
 
@@ -41,6 +53,7 @@ function init() {
 
   optMic.addEventListener('change', onMicToggle);
   optSystemAudio.addEventListener('change', savePrefs);
+  optFormat.addEventListener('change', savePrefs);
   startBtn.addEventListener('click', onStart);
   stopBtn.addEventListener('click', onStop);
   recordingsLink.addEventListener('click', function (e) {
@@ -52,7 +65,8 @@ function init() {
 function savePrefs() {
   chrome.storage.local.set({
     micEnabled: optMic.checked,
-    systemAudioEnabled: optSystemAudio.checked
+    systemAudioEnabled: optSystemAudio.checked,
+    format: optFormat.value
   });
 }
 
@@ -82,7 +96,7 @@ function onStart() {
   chrome.runtime.sendMessage({
     target: 'background',
     action: 'start',
-    options: { mic: optMic.checked, systemAudio: optSystemAudio.checked }
+    options: { mic: optMic.checked, systemAudio: optSystemAudio.checked, format: optFormat.value }
   }).then(function (resp) {
     startBtn.disabled = false;
     if (resp && resp.ok) {

@@ -3,28 +3,51 @@
 
 /* eslint-disable no-unused-vars */
 
-// Recording mime types we try, best first. VP9 gives the smallest files;
-// VP8 is the universal fallback. MP4 export is a post-processing step
-// (see docs/mp4-plan), not a recording format.
-var PEAKREC_MIME_CANDIDATES = [
-  'video/webm;codecs=vp9,opus',
-  'video/webm;codecs=vp8,opus',
-  'video/webm'
-];
+// Recording mime types we try, best first, per output format.
+// MP4 (H.264 + AAC) records natively in Chrome since mid-2024 (~126) — no
+// transcoding step, and the file plays everywhere. Older Chromes fall back
+// to WebM automatically. VP9 gives the smallest WebM files; VP8 is the
+// universal WebM fallback.
+var PEAKREC_MIME_CANDIDATES = {
+  mp4: [
+    'video/mp4;codecs="avc1.64001f,mp4a.40.2"',
+    'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+    'video/mp4'
+  ],
+  webm: [
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm'
+  ]
+};
 
 var PeakRecFormat = {
   MIME_CANDIDATES: PEAKREC_MIME_CANDIDATES,
 
-  // Pick the first mime type the browser can record.
+  // Pick the first mime type the browser can record, honoring the user's
+  // preferred format ('mp4' or 'webm'; anything else means webm). An mp4
+  // preference still falls through to webm candidates when unsupported.
   // `isSupported` is MediaRecorder.isTypeSupported (injected for testability).
-  pickMimeType: function (isSupported) {
-    for (var i = 0; i < PEAKREC_MIME_CANDIDATES.length; i++) {
-      var candidate = PEAKREC_MIME_CANDIDATES[i];
+  pickMimeType: function (isSupported, preferredFormat) {
+    var order = (preferredFormat === 'mp4')
+      ? PEAKREC_MIME_CANDIDATES.mp4.concat(PEAKREC_MIME_CANDIDATES.webm)
+      : PEAKREC_MIME_CANDIDATES.webm;
+    for (var i = 0; i < order.length; i++) {
       try {
-        if (isSupported(candidate)) return candidate;
+        if (isSupported(order[i])) return order[i];
       } catch (e) { /* treat errors as unsupported */ }
     }
     return 'video/webm';
+  },
+
+  // True when this browser can record MP4 at all (drives the popup UI).
+  mp4Supported: function (isSupported) {
+    for (var i = 0; i < PEAKREC_MIME_CANDIDATES.mp4.length; i++) {
+      try {
+        if (isSupported(PEAKREC_MIME_CANDIDATES.mp4[i])) return true;
+      } catch (e) { /* treat errors as unsupported */ }
+    }
+    return false;
   },
 
   // "screen-recording-2026-12-23_14-05-33.webm"
