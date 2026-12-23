@@ -50,3 +50,12 @@ Until then the extension runs pure free tier (Pro buttons show the upgrade banne
 
 ## Submission timing
 Per the spread-out rule: submit in its own sitting, not the same day as any other CWS action. ReelGrab was submitted Dec 17 and approved same-day; earliest comfortable slot for this one: on/after Dec 19 — any day works once another sitting hasn't happened that day.
+
+---
+
+## SUBMITTED — 2026-12-23 (sitting #3)
+
+- Package v1.1.0 uploaded, description replaced, privacy justifications added (host permission + expanded storage), draft saved. **Status: Pending review**, auto-publish checked.
+- CWS warned at the privacy step: "Due to the Host Permission, your extension may require an in-depth review which will delay publishing." Same warning as Security Headers v1.4.0, which cleared review anyway.
+- **ExtensionPay registered same sitting**: permanent id `css-variables-inspector-pro`, plans $2.99/month (`pro-monthly`) + $19/year (`pro-yearly`), PEAKPOST Stripe. Money pipeline complete before approval — nothing left to wire.
+- Dashboard counts at submission: CSS Variables Inspector 62 · ReelGrab 5 (live 6 days) · Security Headers 210 (weekly-users column).
