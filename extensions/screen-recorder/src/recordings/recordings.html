@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PeakRec — My recordings</title>
+  <link rel="stylesheet" href="recordings.css">
+</head>
+<body>
+  <header>
+    <h1>My recordings</h1>
+    <p class="sub">Stored locally in your browser. Nothing is uploaded anywhere.</p>
+  </header>
+
+  <main>
+    <div id="list"></div>
+    <p id="empty" class="empty" hidden>No recordings yet. Click the PeakRec icon and hit Start recording.</p>
+  </main>
+
+  <template id="row-template">
+    <article class="rec-row">
+      <div class="rec-meta">
+        <span class="rec-date"></span>
+        <span class="rec-stats"></span>
+        <span class="rec-flag" hidden></span>
+      </div>
+      <div class="rec-actions">
+        <button class="play">Play</button>
+        <button class="download">Download</button>
+        <button class="delete">Delete</button>
+      </div>
+      <video class="rec-player" controls hidden></video>
+    </article>
+  </template>
+
+  <script src="../lib/format.js"></script>
+  <script src="../lib/db.js"></script>
+  <script src="recordings.js"></script>
+</body>
+</html>

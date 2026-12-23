@@ -1,0 +1,90 @@
+/* PeakRec recordings library */
+:root {
+  --bg: #111318;
+  --panel: #1b1e26;
+  --text: #e8eaf0;
+  --muted: #9aa0ae;
+  --accent: #dc2626;
+  --border: #2a2e3a;
+  --amber: #f59e0b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+header {
+  padding: 24px 32px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 { font-size: 22px; }
+
+.sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+main { max-width: 760px; margin: 0 auto; padding: 24px 32px; }
+
+.rec-row {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.rec-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rec-date { font-weight: 600; }
+
+.rec-stats { color: var(--muted); font-size: 13px; }
+
+.rec-flag {
+  color: var(--amber);
+  font-size: 12px;
+  border: 1px solid var(--amber);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.rec-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #232734;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover { background: #2b3040; }
+
+button.delete { color: #fca5a5; }
+
+.rec-player {
+  width: 100%;
+  margin-top: 12px;
+  border-radius: 8px;
+  background: #000;
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 48px 0;
+}

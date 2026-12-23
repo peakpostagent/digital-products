@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PeakRec</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>PeakRec</h1>
+    <span class="tagline" id="tagline">No watermark. No time limit. No account.</span>
+  </header>
+
+  <main>
+    <!-- Idle view -->
+    <section id="idle-view">
+      <label class="toggle-row">
+        <input type="checkbox" id="opt-system-audio" checked>
+        <span>System / tab audio</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="opt-mic">
+        <span>Microphone</span>
+      </label>
+      <p class="hint" id="mic-hint" hidden>Microphone access needed — a small page will open to ask once.</p>
+      <button id="start-btn" class="primary">Start recording</button>
+    </section>
+
+    <!-- Recording view -->
+    <section id="recording-view" hidden>
+      <div class="rec-indicator">
+        <span class="rec-dot"></span>
+        <span id="rec-timer">0:00</span>
+      </div>
+      <button id="stop-btn" class="danger">Stop &amp; save</button>
+      <p class="hint">Recording is saved every second — even a crash can't lose it.</p>
+    </section>
+
+    <p id="error-box" class="error" hidden></p>
+  </main>
+
+  <footer>
+    <a href="#" id="recordings-link">My recordings</a>
+  </footer>
+
+  <script src="../lib/format.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

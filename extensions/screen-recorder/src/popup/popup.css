@@ -1,0 +1,115 @@
+/* PeakRec popup */
+:root {
+  --bg: #111318;
+  --panel: #1b1e26;
+  --text: #e8eaf0;
+  --muted: #9aa0ae;
+  --accent: #dc2626;
+  --accent-soft: #ef4444;
+  --green: #16a34a;
+  --border: #2a2e3a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  width: 280px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+}
+
+header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+h1 { font-size: 16px; font-weight: 700; }
+
+.tagline {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+main { padding: 14px 16px; }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.toggle-row input { accent-color: var(--green); }
+
+.hint {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 6px 0;
+  line-height: 1.4;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+}
+
+button.primary { background: var(--accent); }
+button.primary:hover { background: var(--accent-soft); }
+button.danger { background: var(--accent); }
+button.danger:hover { background: var(--accent-soft); }
+
+.rec-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0 4px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rec-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.error {
+  color: #fca5a5;
+  font-size: 12px;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+
+footer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+footer a {
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+footer a:hover { color: var(--text); }
