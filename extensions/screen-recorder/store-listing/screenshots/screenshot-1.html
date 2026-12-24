@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PeakRec screenshot 1 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(135deg, #0b0d13 0%, #171222 55%, #2a1018 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0;
+  }
+  .headline { position: absolute; top: 84px; left: 80px; width: 520px; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #f87171; font-weight: 800; font-size: 18px; letter-spacing: 3px;
+  }
+  .kicker .dot { width: 16px; height: 16px; border-radius: 50%;
+    background: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.8); }
+  h1 { margin-top: 20px; font-size: 58px; line-height: 1.1; font-weight: 800; }
+  h1 em { color: #f87171; font-style: normal; }
+  .sub { margin-top: 22px; font-size: 21px; line-height: 1.55; color: #9aa0ae; max-width: 470px; }
+  .badges { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; width: 460px; }
+  .badge {
+    border: 1.5px solid #3a2a33; background: rgba(239,68,68,.08);
+    color: #fca5a5; border-radius: 999px; padding: 9px 18px;
+    font-size: 16px; font-weight: 700;
+  }
+
+  /* --- popup mock (mirrors the real UI) --- */
+  .popup {
+    position: absolute; top: 96px; right: 330px; width: 300px;
+    background: #111318; border: 1px solid #2a2e3a; border-radius: 14px;
+    box-shadow: 0 28px 70px rgba(0,0,0,.6); z-index: 2;
+  }
+  .p-head { padding: 16px 18px 12px; border-bottom: 1px solid #2a2e3a; }
+  .p-head b { font-size: 17px; }
+  .p-head span { display: block; color: #9aa0ae; font-size: 11px; margin-top: 2px; }
+  .p-body { padding: 14px 18px; font-size: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+  .select {
+    background: #1b1e26; border: 1px solid #2a2e3a; border-radius: 6px;
+    padding: 6px 10px; font-size: 12px; color: #e8eaf0;
+  }
+  .check { display: flex; align-items: center; gap: 9px; padding: 7px 0; }
+  .box { width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid #4a4f5e; }
+  .box.on { background: #16a34a; border-color: #16a34a; position: relative; }
+  .box.on::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .start {
+    margin-top: 12px; background: #dc2626; border-radius: 8px; text-align: center;
+    padding: 11px; font-weight: 700; font-size: 14px; color: #fff;
+  }
+  .p-foot { padding: 10px; text-align: center; color: #9aa0ae; font-size: 12px;
+    border-top: 1px solid #2a2e3a; }
+
+  /* --- recording tab card --- */
+  .reccard {
+    position: absolute; top: 330px; right: 72px; width: 360px;
+    background: #1b1e26; border: 1px solid #2a2e3a; border-radius: 16px;
+    padding: 30px 34px; text-align: center;
+    box-shadow: 0 28px 70px rgba(0,0,0,.55);
+  }
+  .live { display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-size: 34px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .live .dot { width: 16px; height: 16px; border-radius: 50%; background: #ef4444;
+    box-shadow: 0 0 14px rgba(239,68,68,.8); }
+  .reccard .status { color: #9aa0ae; margin-top: 8px; font-size: 15px; }
+  .stopbtn { margin-top: 18px; display: inline-block; background: #dc2626; color: #fff;
+    border-radius: 8px; padding: 11px 30px; font-weight: 700; font-size: 15px; }
+  .reccard .hint { color: #9aa0ae; font-size: 12.5px; margin-top: 16px; line-height: 1.5; }
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 26px;
+    text-align: center; color: #9aa0ae; font-size: 15px;
+  }
+</style>
+</head>
+<body>
+  <div class="headline">
+    <span class="kicker"><span class="dot"></span>PEAKREC</span>
+    <h1>Record your screen straight to <em>MP4</em>.</h1>
+    <p class="sub">Screen, window or tab — with system audio and mic. The file is ready the instant you hit stop. No conversion, no catch.</p>
+    <div class="badges">
+      <span class="badge">No watermark</span>
+      <span class="badge">No time limit</span>
+      <span class="badge">No account</span>
+      <span class="badge">100% free</span>
+    </div>
+  </div>
+
+  <div class="popup">
+    <div class="p-head"><b>PeakRec</b><span>No watermark. No time limit. No account.</span></div>
+    <div class="p-body">
+      <div class="row"><span>Format</span><span class="select">MP4 — plays everywhere ▾</span></div>
+      <div class="check"><span class="box on"></span><span>System / tab audio</span></div>
+      <div class="check"><span class="box"></span><span>Microphone</span></div>
+      <div class="start">Start recording</div>
+    </div>
+    <div class="p-foot">My recordings</div>
+  </div>
+
+  <div class="reccard">
+    <div class="live"><span class="dot"></span>12:07</div>
+    <div class="status">Recording…</div>
+    <span class="stopbtn">Stop &amp; save</span>
+    <div class="hint">Every second is saved as it records — even a crash can't lose your video.</div>
+  </div>
+
+  <div class="footer">Records locally on your computer &nbsp;·&nbsp; Nothing is uploaded</div>
+</body>
+</html>

@@ -46,16 +46,22 @@ fake camera, run with plain `node`) caught two architecture-level bugs:
 crash recovery + labeling, zero-chunk crash shows "nothing recoverable").
 Mic prompt now anchors inline in the recorder tab.
 
-## Remaining sessions
-3b. **One manual check** (cannot be automated — Edge's picker ignores
-   auto-accept flags): click Start for real once, pick a screen, confirm
-   recording + MP4 plays/seeks in a desktop player. ~2 minutes, do during the
-   listing sitting (load `src/` unpacked).
-4. **Store listing** — artwork via `tools/extension-artwork`, screenshots,
-   description, privacy ("no data collected" — fully local), build-zip.ps1.
-   Needs a free CWS slot (Pay Decoder unpublish queued).
-5. **Paid tier (post-launch point release)** — Cloudflare R2 share links,
-   $2.99/mo · $19/yr · $39 lifetime. Needs one-time Cloudflare account setup.
+## Session 4 — 2026-12-23 (done) — artwork + listing, v1.0.0 submission-ready
+- Manifest → **v1.0.0**, name "PeakRec Screen Recorder — MP4, No Watermark" (43 chars).
+- Brand icon (red record dot + white peak on dark tile) rendered from
+  `store-listing/screenshots/icon.html`, downscaled to 48/16 (replaces PIL placeholders).
+- 4 screenshots + promo-small (440x280) + marquee (1400x560), all house-style HTML
+  templates rendered via `store-listing/screenshots/render.mjs` (Playwright borrow).
+- `description.md`, `privacy-policy.html` (live on GitHub Pages after push),
+  `cws-fields.md` (full dashboard field sheet), `build-zip.ps1`.
+- Package: `peakrec-screen-recorder-v1.0.0.zip` (35.9 KB).
+
+## Remaining
+5. **One manual check before submitting** (cannot be automated — Edge's picker
+   ignores auto-accept flags): load `src/` unpacked, click Start, pick a screen,
+   confirm recording + MP4 plays/seeks in a desktop player. ~2 minutes.
+6. **CWS submission sitting**: follow `store-listing/cws-fields.md`. Slot is
+   free (Pay Decoder unpublished 2026-12-23).
 
 ## Conscious scope cuts for v0.1
 - No webcam overlay (incumbent's stutters came from theirs; revisit later).

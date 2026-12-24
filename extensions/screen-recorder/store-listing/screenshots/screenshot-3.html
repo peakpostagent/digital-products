@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PeakRec screenshot 3 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(135deg, #0b0d13 0%, #101c24 55%, #241022 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0;
+  }
+  .headline { position: absolute; top: 100px; left: 80px; width: 520px; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px;
+    color: #f87171; font-weight: 800; font-size: 18px; letter-spacing: 3px; }
+  .kicker .dot { width: 16px; height: 16px; border-radius: 50%;
+    background: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.8); }
+  h1 { margin-top: 20px; font-size: 56px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #f87171; font-style: normal; }
+  .sub { margin-top: 22px; font-size: 21px; line-height: 1.55; color: #9aa0ae; max-width: 470px; }
+  .compare { margin-top: 30px; font-size: 17.5px; line-height: 2.0; color: #c7cbd6; }
+  .no { color: #6b7280; text-decoration: line-through; }
+  .yes { color: #4ade80; font-weight: 700; }
+
+  /* --- format picker card --- */
+  .picker {
+    position: absolute; top: 140px; right: 90px; width: 480px;
+    background: #111318; border: 1px solid #2a2e3a; border-radius: 16px;
+    padding: 30px; box-shadow: 0 28px 70px rgba(0,0,0,.6);
+  }
+  .picker h3 { font-size: 19px; margin-bottom: 18px; }
+  .opt { display: flex; align-items: center; gap: 16px;
+    background: #1b1e26; border: 2px solid #2a2e3a; border-radius: 12px;
+    padding: 18px; margin-bottom: 14px; }
+  .opt.sel { border-color: #dc2626; background: rgba(220,38,38,.09); }
+  .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #4a4f5e; }
+  .opt.sel .radio { border-color: #ef4444; position: relative; }
+  .opt.sel .radio::after { content: ""; position: absolute; inset: 4px;
+    border-radius: 50%; background: #ef4444; }
+  .opt b { display: block; font-size: 17px; }
+  .opt span { color: #9aa0ae; font-size: 14px; }
+  .file {
+    margin-top: 22px; display: flex; align-items: center; gap: 14px;
+    background: #0d1117; border: 1px solid #2a2e3a; border-radius: 12px; padding: 16px;
+  }
+  .fileicon { width: 44px; height: 44px; border-radius: 10px; background: #dc2626;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 12px; }
+  .file b { display: block; font-size: 14.5px; font-family: Consolas, monospace; }
+  .file span { color: #4ade80; font-size: 13px; }
+  .footer { position: absolute; left: 0; right: 0; bottom: 26px;
+    text-align: center; color: #9aa0ae; font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="headline">
+    <span class="kicker"><span class="dot"></span>PEAKREC</span>
+    <h1>MP4 that plays everywhere — <em>instantly</em>.</h1>
+    <p class="sub">Most browser recorders only give you WebM, then make you convert it. PeakRec records H.264 MP4 natively.</p>
+    <div class="compare">
+      <span class="no">Record → download WebM → find a converter → wait</span><br>
+      <span class="yes">Record → stop → your MP4 is ready</span>
+    </div>
+  </div>
+
+  <div class="picker">
+    <h3>Pick your format before you record</h3>
+    <div class="opt sel">
+      <span class="radio"></span>
+      <div><b>MP4 — plays everywhere</b><span>Video editors, phones, Slack, email — no conversion ever</span></div>
+    </div>
+    <div class="opt">
+      <span class="radio"></span>
+      <div><b>WebM — smaller files</b><span>Great for long recordings and quick web sharing</span></div>
+    </div>
+    <div class="file">
+      <span class="fileicon">MP4</span>
+      <div>
+        <b>screen-recording-2026-12-23_14-05-33.mp4</b>
+        <span>✓ Ready the instant you hit stop</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">H.264 + AAC on current Chrome &nbsp;·&nbsp; older browsers fall back to WebM automatically</div>
+</body>
+</html>

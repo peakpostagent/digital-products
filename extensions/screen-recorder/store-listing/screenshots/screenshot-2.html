@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PeakRec screenshot 2 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(135deg, #0b0d13 0%, #12182a 55%, #291410 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0;
+  }
+  .headline { position: absolute; top: 96px; left: 80px; width: 500px; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px;
+    color: #f87171; font-weight: 800; font-size: 18px; letter-spacing: 3px; }
+  .kicker .dot { width: 16px; height: 16px; border-radius: 50%;
+    background: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,.8); }
+  h1 { margin-top: 20px; font-size: 56px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #fbbf24; font-style: normal; }
+  .sub { margin-top: 22px; font-size: 21px; line-height: 1.55; color: #9aa0ae; max-width: 460px; }
+  .steps { margin-top: 30px; color: #c7cbd6; font-size: 17px; line-height: 2.1; }
+  .steps b { color: #fbbf24; }
+
+  /* --- library mock --- */
+  .library {
+    position: absolute; top: 110px; right: 70px; width: 560px;
+    background: #111318; border: 1px solid #2a2e3a; border-radius: 16px;
+    box-shadow: 0 28px 70px rgba(0,0,0,.6); overflow: hidden;
+  }
+  .lib-head { padding: 20px 24px; border-bottom: 1px solid #2a2e3a; }
+  .lib-head b { font-size: 20px; }
+  .lib-head span { display: block; color: #9aa0ae; font-size: 13px; margin-top: 3px; }
+  .rows { padding: 18px 24px; }
+  .rec-row { background: #1b1e26; border: 1px solid #2a2e3a; border-radius: 12px;
+    padding: 16px; margin-bottom: 14px; }
+  .meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .date { font-weight: 600; font-size: 15px; }
+  .stats { color: #9aa0ae; font-size: 13.5px; }
+  .flag { color: #f59e0b; font-size: 12.5px; border: 1px solid #f59e0b;
+    border-radius: 999px; padding: 2px 10px; font-weight: 600; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { padding: 7px 16px; border: 1px solid #2a2e3a; border-radius: 7px;
+    background: #232734; font-size: 13px; }
+  .btn.del { color: #fca5a5; }
+  .arrow {
+    position: absolute; top: 290px; right: 512px; z-index: 3;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.6));
+  }
+  .footer { position: absolute; left: 0; right: 0; bottom: 26px;
+    text-align: center; color: #9aa0ae; font-size: 15px; }
+</style>
+</head>
+<body>
+  <div class="headline">
+    <span class="kicker"><span class="dot"></span>PEAKREC</span>
+    <h1>A crash can't take your <em>recording</em>.</h1>
+    <p class="sub">PeakRec saves every second to disk as it records. If the browser dies 40 minutes into a take, the take is still there.</p>
+    <div class="steps">
+      <b>1.</b> Browser crashes mid-recording<br>
+      <b>2.</b> Open "My recordings"<br>
+      <b>3.</b> It's there — play it, download it
+    </div>
+  </div>
+
+  <div class="library">
+    <div class="lib-head"><b>My recordings</b><span>Stored locally in your browser. Nothing is uploaded anywhere.</span></div>
+    <div class="rows">
+      <div class="rec-row">
+        <div class="meta">
+          <span class="date">12/23/2026, 2:47 PM</span>
+          <span class="stats">41:22 · 486.1 MB · MP4</span>
+          <span class="flag">Recovered from crash</span>
+        </div>
+        <div class="actions"><span class="btn">Play</span><span class="btn">Download</span><span class="btn del">Delete</span></div>
+      </div>
+      <div class="rec-row">
+        <div class="meta">
+          <span class="date">12/23/2026, 11:05 AM</span>
+          <span class="stats">6:12 · 72.3 MB · MP4</span>
+        </div>
+        <div class="actions"><span class="btn">Play</span><span class="btn">Download</span><span class="btn del">Delete</span></div>
+      </div>
+      <div class="rec-row">
+        <div class="meta">
+          <span class="date">12/22/2026, 4:31 PM</span>
+          <span class="stats">14:48 · 96.0 MB · WEBM</span>
+        </div>
+        <div class="actions"><span class="btn">Play</span><span class="btn">Download</span><span class="btn del">Delete</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow">
+    <svg viewBox="0 0 24 24" width="34" height="34">
+      <path d="M5 3l14 9-6.2 1.3L16 20l-3 1.4-3.2-6.6L5 19z"
+            fill="#ffffff" stroke="#0f172a" stroke-width="1.4"
+            transform="rotate(-70 12 12)"/>
+    </svg>
+  </div>
+
+  <div class="footer">You lose at most about one second — by design</div>
+</body>
+</html>

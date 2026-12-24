@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PeakRec icon — 128x128</title>
+<style>
+  * { margin: 0; padding: 0; }
+  html, body { width: 128px; height: 128px; overflow: hidden; background: transparent; }
+  .tile {
+    width: 128px; height: 128px; border-radius: 27px;
+    background: radial-gradient(circle at 32% 24%, #262b38 0%, #14161d 62%, #0c0e13 100%);
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .ring {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 86px; height: 86px; border-radius: 50%;
+    border: 5px solid rgba(239, 68, 68, .38);
+  }
+  .dot {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 56px; height: 56px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f87171 0%, #dc2626 55%, #b91c1c 100%);
+    box-shadow: 0 0 26px rgba(239, 68, 68, .55);
+  }
+  .peak {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 0; height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-bottom: 19px solid #ffffff;
+    opacity: .96;
+  }
+</style>
+</head>
+<body>
+  <div class="tile">
+    <div class="ring"></div>
+    <div class="dot"></div>
+    <!-- the "peak": a mountain/record hybrid -->
+    <div class="peak"></div>
+  </div>
+</body>
+</html>

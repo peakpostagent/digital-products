@@ -1,0 +1,146 @@
+# CWS Submission Fields — PeakRec Screen Recorder v1.0.0
+
+Every dashboard field, in dashboard order, with the exact value to paste.
+Package to upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\peakrec-screen-recorder-v1.0.0.zip`
+
+**BEFORE submitting:** the one manual check automation can't do — load
+`extensions/screen-recorder/src` unpacked, click Start, pick a screen in the
+real picker, record ~10 s, stop, and confirm the MP4 plays and seeks in a
+desktop player. (~2 minutes. Everything else is covered by 15 e2e + 16 unit tests.)
+
+---
+
+## Store listing tab
+
+### Item name (max 45 chars — 43 used; matches manifest `name`)
+```
+PeakRec Screen Recorder — MP4, No Watermark
+```
+
+### Summary (max 132 chars — 119 used; same as manifest `description`)
+```
+Record your screen, tab or window straight to MP4 or WebM. No watermark, no time limit, no account. Crash-proof saving.
+```
+
+### Detailed description
+Paste the full text of
+`C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\description.md`
+(everything below the title line).
+
+### Category
+```
+Tools
+```
+
+### Language
+```
+English (United States)
+```
+
+### Store icon (128x128)
+Upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\src\icons\icon128.png`
+
+### Screenshots (1280x800) — upload all 4, in this order
+1. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-1.png` (hero: MP4, no watermark)
+2. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-2.png` (crash-proof library)
+3. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-3.png` (format choice)
+4. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-4.png` (privacy/local library)
+
+### Small promo tile (440x280)
+Upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\promo-small.png`
+
+### Marquee promo tile (1400x560)
+Upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\marquee.png`
+
+### Official URL
+```
+(none — leave unset)
+```
+
+### Homepage URL
+```
+https://peakpostagent.github.io/digital-products/
+```
+
+### Support URL
+```
+https://peakpostagent.github.io/digital-products/
+```
+(CWS rejects `mailto:` URLs. Support email stays in the description text.)
+
+### Mature content
+```
+No
+```
+
+---
+
+## Privacy tab
+
+### Single purpose description
+```
+Records the user's screen, window or tab to a local video file (MP4 or WebM) that stays on their device.
+```
+
+### Permission justification — desktopCapture
+```
+Shows Chrome's native source picker so the user can choose which screen, window or tab to record. It is invoked only when the user clicks "Start recording" and is the extension's core function. No captured media is transmitted anywhere — recordings are written to the browser's local IndexedDB on the user's device.
+```
+
+### Permission justification — storage
+```
+Stores the user's three recording preferences (output format, microphone toggle, system-audio toggle) in chrome.storage.local, and a transient recording-state flag in chrome.storage.session so the toolbar badge and popup show whether a recording is running. Nothing is transmitted off the device.
+```
+
+### Remote code
+```
+No, I am not using remote code.
+```
+
+### Data usage — what user data do you plan to collect?
+Check NONE of the boxes (the extension makes no network requests at all —
+it has no host permissions):
+- Personally identifiable information: NO
+- Health information: NO
+- Financial and payment information: NO
+- Authentication information: NO
+- Personal communications: NO
+- Location: NO
+- Web history: NO
+- User activity: NO
+- Website content: NO
+
+### Certifications (check all three)
+- [x] I do not sell or transfer user data to third parties, outside of the approved use cases
+- [x] I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- [x] I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+### Privacy policy URL
+```
+https://peakpostagent.github.io/digital-products/extensions/screen-recorder/store-listing/privacy-policy.html
+```
+
+---
+
+## Distribution tab
+
+### Payments
+```
+Free of charge
+```
+
+### Visibility
+```
+Public
+```
+
+### Distribution regions
+```
+All regions
+```
+
+---
+
+## Submission record
+
+- (pending) — slot already free (Pay Decoder unpublished 2026-12-23).

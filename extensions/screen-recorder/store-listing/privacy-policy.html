@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PeakRec Screen Recorder — Privacy Policy</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 720px;
+         margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1f2430; }
+  h1 { font-size: 28px; } h2 { font-size: 20px; margin-top: 32px; }
+  code { background: #f1f3f7; padding: 2px 6px; border-radius: 4px; }
+  .updated { color: #6b7280; font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>PeakRec Screen Recorder — Privacy Policy</h1>
+  <p class="updated">Last updated: December 23, 2026</p>
+
+  <h2>The short version</h2>
+  <p><strong>PeakRec collects no data. Nothing you record, type, or click ever leaves your computer.</strong></p>
+
+  <h2>What the extension stores, and where</h2>
+  <ul>
+    <li><strong>Your recordings</strong> are stored in your browser's local IndexedDB database,
+        on your device only. They are never uploaded, transmitted, or shared. Deleting a
+        recording in the library permanently removes it. Uninstalling the extension removes
+        the database.</li>
+    <li><strong>Your preferences</strong> (chosen format, microphone and system-audio toggles)
+        are stored in <code>chrome.storage.local</code>, on your device only.</li>
+  </ul>
+
+  <h2>What the extension does NOT do</h2>
+  <ul>
+    <li>No analytics, telemetry, or usage tracking of any kind.</li>
+    <li>No network requests. The extension has no host permissions and talks to no server.</li>
+    <li>No account, sign-in, or email collection.</li>
+    <li>No reading of your browsing history, bookmarks, or page content.</li>
+  </ul>
+
+  <h2>Permissions explained</h2>
+  <ul>
+    <li><code>desktopCapture</code> — shows Chrome's own picker so you can choose which screen,
+        window, or tab to record. It is used only when you click "Start recording."</li>
+    <li><code>storage</code> — saves your format/audio preferences locally.</li>
+    <li>Microphone access, if you enable the mic toggle, is requested through Chrome's standard
+        permission prompt and used only while you are recording.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>If a future version ever adds an optional online feature (such as cloud sharing), it will be
+     strictly opt-in, this policy will be updated first, and recording itself will remain fully local.</p>
+
+  <h2>Contact</h2>
+  <p>Questions: <a href="mailto:peakpostagent@gmail.com">peakpostagent@gmail.com</a></p>
+</body>
+</html>

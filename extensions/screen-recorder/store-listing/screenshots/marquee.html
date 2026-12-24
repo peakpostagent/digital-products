@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PeakRec marquee — 1400x560</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1400px; height: 560px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(120deg, #0b0d13 0%, #171222 55%, #2a1018 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0;
+  }
+  .left { position: absolute; top: 96px; left: 90px; width: 640px; }
+  .mark { display: flex; align-items: center; gap: 14px; }
+  .dot {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f87171 0%, #dc2626 55%, #b91c1c 100%);
+    box-shadow: 0 0 22px rgba(239,68,68,.6); position: relative;
+  }
+  .dot::after { content: ""; position: absolute; inset: -9px; border-radius: 50%;
+    border: 3.5px solid rgba(239,68,68,.35); }
+  .mark b { font-size: 40px; font-weight: 800; }
+  h1 { margin-top: 26px; font-size: 54px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #f87171; font-style: normal; }
+  .badges { margin-top: 28px; display: flex; gap: 12px; }
+  .badge { border: 1.5px solid #3a2a33; background: rgba(239,68,68,.08);
+    color: #fca5a5; border-radius: 999px; padding: 10px 20px;
+    font-size: 17px; font-weight: 700; }
+
+  /* mini recording card */
+  .reccard {
+    position: absolute; top: 120px; right: 110px; width: 400px;
+    background: #1b1e26; border: 1px solid #2a2e3a; border-radius: 18px;
+    padding: 36px 40px; text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  }
+  .live { display: flex; align-items: center; justify-content: center; gap: 14px;
+    font-size: 44px; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .live .rdot { width: 20px; height: 20px; border-radius: 50%; background: #ef4444;
+    box-shadow: 0 0 16px rgba(239,68,68,.85); }
+  .reccard .status { color: #9aa0ae; margin-top: 10px; font-size: 17px; }
+  .stopbtn { margin-top: 22px; display: inline-block; background: #dc2626; color: #fff;
+    border-radius: 10px; padding: 14px 38px; font-weight: 700; font-size: 17px; }
+  .file { margin-top: 24px; display: flex; align-items: center; gap: 12px;
+    background: #0d1117; border: 1px solid #2a2e3a; border-radius: 10px;
+    padding: 12px 14px; text-align: left; }
+  .fileicon { width: 36px; height: 36px; border-radius: 8px; background: #dc2626;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 11px; flex-shrink: 0; }
+  .file span { font-size: 13px; font-family: Consolas, monospace; color: #c7cbd6; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="mark"><span class="dot"></span><b>PeakRec</b></div>
+    <h1>The screen recorder with <em>no catch</em>.</h1>
+    <div class="badges">
+      <span class="badge">MP4</span>
+      <span class="badge">No watermark</span>
+      <span class="badge">No time limit</span>
+      <span class="badge">Crash-proof</span>
+    </div>
+  </div>
+
+  <div class="reccard">
+    <div class="live"><span class="rdot"></span>41:22</div>
+    <div class="status">Recording…</div>
+    <span class="stopbtn">Stop &amp; save</span>
+    <div class="file">
+      <span class="fileicon">MP4</span>
+      <span>screen-recording-2026-12-23.mp4</span>
+    </div>
+  </div>
+</body>
+</html>

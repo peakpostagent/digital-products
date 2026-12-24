@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PeakRec promo small — 440x280</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 440px; height: 280px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(135deg, #0b0d13 0%, #171222 60%, #2a1018 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  .mark { display: flex; align-items: center; gap: 12px; }
+  .dot {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f87171 0%, #dc2626 55%, #b91c1c 100%);
+    box-shadow: 0 0 20px rgba(239,68,68,.6);
+    position: relative;
+  }
+  .dot::after {
+    content: ""; position: absolute; inset: -8px; border-radius: 50%;
+    border: 3px solid rgba(239,68,68,.35);
+  }
+  .mark b { font-size: 34px; font-weight: 800; letter-spacing: .5px; }
+  h2 { margin-top: 16px; font-size: 21px; font-weight: 700; }
+  h2 em { color: #f87171; font-style: normal; }
+  .line { margin-top: 10px; color: #9aa0ae; font-size: 14.5px; }
+</style>
+</head>
+<body>
+  <div class="mark"><span class="dot"></span><b>PeakRec</b></div>
+  <h2>Screen recorder — straight to <em>MP4</em></h2>
+  <div class="line">No watermark · No time limit · No account</div>
+</body>
+</html>
