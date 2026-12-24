@@ -59,3 +59,7 @@ protocol). Launch posts still gated on 50 karma. 🟡
 - **Thesis unchanged, sharpened:** users come from CWS search; money comes from
   Pro tiers on whatever already has users. Next conversion test: CSS Variables
   Inspector Pro (64 users) once v1.1.0 clears review.
+
+## 2026-12-24 (CWS, piggybacked on PeakRec submission sitting)
+Weekly users: Security Headers 200 (v1.4.0 live) · CSS Variables Inspector 63 (**v1.1.0 Pro cleared review, now live**) · Z-Index Inspector 100 (draft/unpublished!) · LocalStorage Manager 48 · Service Worker Inspector 40 · DevTools Decoder 36 · Shadow DOM Debugger 25 · API Rate Limiter 22 · Job Match Score 21 · Console Catcher 19 · Snippet Vault 17 · Color Contrast 16 · DotEnv Preview 10 · ReelGrab 6 · Review Clock 5 · MCC 3 · Pay Decoder 3 (unpublished) · Regex Tester 3 (draft) · Claude Chat Archive 2 · Claude Usage Meter 2.
+Events: **PeakRec submitted** (new item cionlkdpmnjnmeahieoeiohcepilninb, pending review, auto-publish on). Verdict unchanged: CWS-search dev tools grow; everything else flat. NOTE: Z-Index Inspector has 100 weekly users while sitting in Draft status — investigate (was it unpublished by Google or never republished? 100 users = third-biggest extension).
