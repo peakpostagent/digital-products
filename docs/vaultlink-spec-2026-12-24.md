@@ -61,10 +61,10 @@ your computer — no likes, no bookmarks, no follows, no account.
   "Show" overlays. Off by default.
 - Viewing toggles (free, X): autoplay off, mute by default, remember
   volume/speed, PiP button, loop.
-- Privacy chrome: PIN gate **UI** (gates the library view; honest copy that
-  v1's gate is a privacy screen, not encryption), blur-until-hover
-  thumbnails, panic key (Ctrl+Shift+X: blanks tab → neutral page + locks
-  library), neutral name/icon/tab title.
+- Privacy chrome (free): blur-until-hover thumbnails, panic key
+  (Ctrl+Shift+X: blanks tab → neutral page + locks library), neutral
+  name/icon/tab title. PIN protection is **Pro** (user decision
+  2026-12-24: free = links + reveal toggle; paid = local copies + PIN).
 - Support link in listing (allowed, disclosed) — not a feature.
 
 **v1.1 (Pro, $14/yr or $29 lifetime, 30-day trial via ExtensionPay)**

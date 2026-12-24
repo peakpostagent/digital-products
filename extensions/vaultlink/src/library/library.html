@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Library</title>
+  <link rel="icon" href="../icons/icon16.png">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body>
+
+  <!-- Lock screen: covers everything, no thumbnails behind it -->
+  <div id="lock-screen" hidden>
+    <div class="lock-box">
+      <div class="lock-icon">🔒</div>
+      <h2>Library locked</h2>
+      <input type="password" id="pin-input" inputmode="numeric" autocomplete="off"
+             placeholder="Enter PIN" aria-label="Enter PIN">
+      <p id="lock-msg" class="dim"></p>
+      <button id="unlock-btn" class="primary">Unlock</button>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <aside>
+      <div class="brand"><span class="dot"></span> VaultLink</div>
+      <nav id="folder-nav">
+        <button class="nav-item active" data-folder="">All saved</button>
+      </nav>
+      <button id="add-folder" class="ghost small">+ New folder</button>
+      <div class="side-bottom">
+        <button id="open-settings" class="ghost small">Settings</button>
+        <button id="lock-now" class="ghost small" hidden>Lock now</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <input type="search" id="search" placeholder="Search titles, notes, tags  ( / )">
+        <select id="sort">
+          <option value="date">Newest</option>
+          <option value="site">By site</option>
+          <option value="title">By title</option>
+        </select>
+        <button id="view-toggle" class="ghost" title="Toggle list view">☰</button>
+        <button id="bulk-toggle" class="ghost">Select</button>
+      </div>
+
+      <div id="bulk-bar" hidden>
+        <span id="bulk-count">0 selected</span>
+        <select id="bulk-folder"><option value="">Move to folder…</option></select>
+        <button id="bulk-delete" class="danger small">Delete</button>
+        <button id="bulk-cancel" class="ghost small">Done</button>
+      </div>
+
+      <div id="tag-bar"></div>
+      <div id="grid" class="grid"></div>
+
+      <div id="empty" class="empty" hidden>
+        <p class="big">Nothing saved yet</p>
+        <p class="dim">Click the <span class="teal">●</span> on any video on X,
+        or use the toolbar button on any page.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Item detail drawer -->
+  <div id="drawer" hidden>
+    <div class="drawer-inner">
+      <button id="drawer-close" class="ghost small">✕</button>
+      <img id="d-thumb" alt="">
+      <h3 id="d-title"></h3>
+      <p class="dim" id="d-meta"></p>
+      <label>Note</label>
+      <textarea id="d-note" rows="3" placeholder="Why you saved it…"></textarea>
+      <label>Tags (comma separated)</label>
+      <input type="text" id="d-tags" placeholder="music, tutorial">
+      <label>Folder</label>
+      <select id="d-folder"><option value="">None</option></select>
+      <div class="drawer-actions">
+        <button id="d-open" class="primary small">Open</button>
+        <button id="d-save" class="ghost small">Save changes</button>
+        <button id="d-delete" class="danger small">Delete</button>
+      </div>
+      <p class="dim small-print">Local copy that survives deletion — <span class="pro">Pro</span> (coming soon)</p>
+    </div>
+  </div>
+
+  <!-- Settings drawer -->
+  <div id="settings" hidden>
+    <div class="drawer-inner">
+      <button id="settings-close" class="ghost small">✕</button>
+      <h3>Settings</h3>
+
+      <h4>Viewing (on x.com)</h4>
+      <label class="check"><input type="checkbox" id="s-autoplay"> Don't autoplay timeline videos</label>
+      <label class="check"><input type="checkbox" id="s-mute"> Mute videos by default</label>
+      <label class="check"><input type="checkbox" id="s-volume"> Remember my volume</label>
+      <label class="check"><input type="checkbox" id="s-loop"> Loop videos</label>
+      <label class="check"><input type="checkbox" id="s-pip"> Show picture-in-picture button</label>
+
+      <h4>Privacy</h4>
+      <label class="check"><input type="checkbox" id="s-blur"> Blur thumbnails until hover</label>
+      <p class="dim small-print">Panic key: <kbd>Ctrl+Shift+X</kbd> blanks the
+      current tab and locks the library. Change it at
+      chrome://extensions/shortcuts.</p>
+
+      <h4>Reveal on X</h4>
+      <label class="check"><input type="checkbox" id="s-reveal-optin"> Allow the session reveal toggle on x.com</label>
+      <p class="dim small-print">The toggle itself lives in the popup and
+      always turns off when Chrome closes.</p>
+
+      <h4>PIN lock <span class="pro">Pro — free in this test build</span></h4>
+      <div id="pin-not-set">
+        <input type="password" id="new-pin" inputmode="numeric" placeholder="New PIN (4+ digits, longer is stronger)">
+        <button id="set-pin" class="primary small">Set PIN</button>
+      </div>
+      <div id="pin-set" hidden>
+        <p class="dim small-print">PIN is on. The library asks for it on open
+        and after the panic key.</p>
+        <input type="password" id="old-pin" placeholder="Current PIN">
+        <button id="remove-pin" class="ghost small">Remove PIN</button>
+      </div>
+      <p class="dim small-print">What it protects: someone casually opening
+      this library on your computer. What it doesn't: malware, or anyone with
+      full access to your unlocked browser profile. Clearing browser data
+      deletes the library.</p>
+      <p id="settings-msg" class="dim"></p>
+    </div>
+  </div>
+
+  <script type="module" src="library.js"></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+// VaultLink end-to-end smoke test (not part of `vitest run` — run with node).
+//
+//   node tests/e2e/smoke.mjs
+//
+// Launches real Edge with the unpacked extension and drives the library page:
+// save pipeline (via the service worker's message handler), dedupe, render,
+// search, folders, PIN lock/unlock. The X content script's save button and
+// reveal toggle need a logged-in x.com session, so those get manual checks.
+// Borrows Playwright from the browser MCP.
+
+import { createRequire } from 'node:module';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const requireMcp = createRequire('C:/Users/colet/Documents/claude-browser-mcp/noop.js');
+const { chromium } = requireMcp('playwright');
+
+const EXT = path.resolve(import.meta.dirname, '../../src');
+const PROFILE = mkdtempSync(path.join(tmpdir(), 'vaultlink-e2e-'));
+
+let failures = 0;
+function check(label, ok, detail) {
+  console.log((ok ? 'PASS' : 'FAIL') + '  ' + label + (detail ? '  -> ' + detail : ''));
+  if (!ok) failures++;
+}
+
+function launch() {
+  return chromium.launchPersistentContext(PROFILE, {
+    channel: 'msedge',
+    headless: false,
+    viewport: { width: 1100, height: 700 },
+    args: [
+      `--disable-extensions-except=${EXT}`,
+      `--load-extension=${EXT}`,
+      '--no-first-run',
+      '--window-position=-2400,-2400'
+    ]
+  });
+}
+
+async function extensionId(ctx) {
+  let sw = ctx.serviceWorkers()[0];
+  if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 20000 });
+  return new URL(sw.url()).host;
+}
+
+async function waitFor(fn, ms, step) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() > end) return null;
+    await new Promise((r) => setTimeout(r, step || 400));
+  }
+}
+
+const ctx = await launch();
+try {
+  const id = await extensionId(ctx);
+  check('service worker up, extension id', !!id, id);
+  const LIB = `chrome-extension://${id}/library/library.html`;
+
+  const page = await ctx.newPage();
+  await page.goto(LIB);
+
+  // 1. Empty state shows (no PIN set yet, app visible).
+  const empty = await waitFor(() => page.evaluate(() =>
+    !document.getElementById('app').hidden &&
+    !document.getElementById('empty').hidden), 8000);
+  check('empty state renders with no PIN gate', !!empty);
+
+  // 2. Save two items through the real SW message path + one duplicate.
+  const saveRes = await page.evaluate(() => new Promise((resolve) => {
+    const send = (item) => new Promise((r) =>
+      chrome.runtime.sendMessage({ action: 'vl-save', item }, r));
+    Promise.all([
+      send({ url: 'https://x.com/someone/status/12345?s=20', title: 'First video' }),
+      send({ url: 'https://vimeo.com/999?utm_source=a', title: 'Vimeo thing' })
+    ]).then(async (both) => {
+      const dup = await send({ url: 'https://twitter.com/else/status/12345', title: 'Same video again' });
+      resolve({ both, dup });
+    });
+  }));
+  check('two saves succeed', saveRes.both.every((r) => r && r.saved),
+    JSON.stringify(saveRes.both.map((r) => r && (r.saved ? 'saved' : r))));
+  check('cross-host duplicate detected', !!(saveRes.dup && saveRes.dup.duplicate));
+
+  // 3. Cards render after reload.
+  await page.reload();
+  const cards = await waitFor(async () => {
+    const n = await page.evaluate(() => document.querySelectorAll('.card').length);
+    return n === 2 ? n : null;
+  }, 8000);
+  check('library shows 2 cards', cards === 2, `got ${cards}`);
+
+  // 4. Search filters.
+  await page.fill('#search', 'vimeo');
+  const filtered = await waitFor(async () => {
+    const n = await page.evaluate(() => document.querySelectorAll('.card').length);
+    return n === 1 ? n : null;
+  }, 4000);
+  check('search narrows to 1 card', filtered === 1);
+  await page.fill('#search', '');
+
+  // 5. Folder create + move via DB API (UI uses prompt(), not automatable).
+  const folderCheck = await page.evaluate(async () => {
+    const f = await self.VaultDB.addFolder('Test folder');
+    const items = await self.VaultDB.listItems();
+    await self.VaultDB.updateItem(items[0].id, { folderId: f.id });
+    const after = await self.VaultDB.listItems();
+    return after.filter((i) => i.folderId === f.id).length;
+  });
+  check('folder create + move item', folderCheck === 1);
+
+  // 6. Set a PIN, reload -> lock screen; wrong PIN rejected; right PIN unlocks.
+  await page.evaluate(async () => {
+    self.VaultPin.ITERATIONS = 5000; // keep the test fast
+    await self.VaultPin.setPin('2468');
+    await chrome.storage.session.remove('vlUnlocked');
+  });
+  await page.reload();
+  const locked = await waitFor(() => page.evaluate(() =>
+    !document.getElementById('lock-screen').hidden), 6000);
+  check('lock screen appears once PIN is set', !!locked);
+
+  const noThumbs = await page.evaluate(() =>
+    document.getElementById('app').hidden);
+  check('no library content behind the lock', noThumbs === true);
+
+  await page.fill('#pin-input', '0000');
+  await page.click('#unlock-btn');
+  const wrongMsg = await waitFor(() => page.evaluate(() =>
+    document.getElementById('lock-msg').textContent.includes('Wrong') || null), 15000);
+  check('wrong PIN rejected', !!wrongMsg);
+
+  await page.fill('#pin-input', '2468');
+  await page.click('#unlock-btn');
+  const unlocked = await waitFor(() => page.evaluate(() =>
+    !document.getElementById('app').hidden || null), 15000);
+  check('right PIN unlocks', !!unlocked);
+
+  // 7. Content script health check on a plain page is a no-op (fail-safe):
+  // x.com markup absent -> no vl- buttons, no errors thrown.
+  const plain = await ctx.newPage();
+  const errors = [];
+  plain.on('pageerror', (e) => errors.push(String(e)));
+  await plain.goto('https://example.com');
+  await plain.waitForTimeout(1500);
+  const noButtons = await plain.evaluate(() => document.querySelectorAll('.vl-btn').length);
+  check('content script inert off x.com (no buttons, no page errors)',
+    noButtons === 0 && errors.length === 0, errors[0] || '');
+
+  console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
+} finally {
+  await ctx.close();
+  try { rmSync(PROFILE, { recursive: true, force: true }); } catch (e) { /* locked on win */ }
+}
+process.exit(failures === 0 ? 0 : 1);

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <span class="dot"></span>
+    <h1>VaultLink</h1>
+    <span id="lock-state" title=""></span>
+  </header>
+
+  <button id="save-btn" class="primary">Save this video</button>
+  <p id="save-result" class="result" hidden></p>
+
+  <div class="row" id="reveal-row">
+    <div class="row-text">
+      <label for="reveal-toggle">Reveal on X</label>
+      <small>This session only — off when Chrome closes</small>
+    </div>
+    <input type="checkbox" id="reveal-toggle">
+  </div>
+
+  <div id="reveal-confirm" hidden>
+    <p>This auto-expands X's "potentially sensitive content" notices for
+    media <strong>your account is already allowed to view</strong>. It only
+    clicks the Show button X gives you, and turns itself off when Chrome
+    closes.</p>
+    <p>By turning it on you confirm you are an adult and allowed to view
+    this content.</p>
+    <button id="reveal-yes" class="primary small">I understand — turn on</button>
+    <button id="reveal-no" class="ghost small">Cancel</button>
+  </div>
+
+  <footer>
+    <a href="#" id="open-library">My library</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
