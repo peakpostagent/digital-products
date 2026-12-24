@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PeakRec — recording</title>
+  <link rel="stylesheet" href="recorder.css">
+</head>
+<body>
+  <main>
+    <div class="card" id="card">
+      <div class="rec-indicator" id="live" hidden>
+        <span class="rec-dot"></span>
+        <span id="rec-timer">0:00</span>
+      </div>
+      <p id="status">Choose what to share in the picker&hellip;</p>
+      <button id="stop-btn" class="danger" hidden>Stop &amp; save</button>
+      <p class="hint" id="hint" hidden>Keep this tab open while recording — it's doing the work.
+        Every second is saved as it records, so even a crash can't lose your video.</p>
+    </div>
+  </main>
+  <script src="../lib/format.js"></script>
+  <script src="../lib/db.js"></script>
+  <script src="recorder.js"></script>
+</body>
+</html>

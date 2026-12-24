@@ -29,12 +29,28 @@ works identically (fragmented MP4 concatenates like WebM).
   `mp4Supported()` drives the UI. 16/16 tests. v0.2.0.
 - Old-Chrome users simply get WebM — no minimum_chrome_version pin needed.
 
+## Session 3 — 2026-12-23 (done) — e2e test pass, architecture rebuilt (v0.3.0)
+Real end-to-end test (`tests/e2e/smoke.mjs`: real Edge + unpacked extension +
+fake camera, run with plain `node`) caught two architecture-level bugs:
+1. **`chooseDesktopMedia` returns null instantly from a service worker** (no UI
+   to anchor the picker). Fix: rebuilt around a **dedicated recorder tab**
+   (`recorder/`) that hosts picker + capture + MediaRecorder + IndexedDB writes.
+   Offscreen document and permission page deleted; "offscreen" permission
+   dropped (now just desktopCapture + storage). SW only tracks state/badge and
+   relays Stop; `tabs.onRemoved` clears state if the recorder tab dies.
+2. **Edge's MP4 muxer ignores the 1 s timeslice** (buffers multi-second
+   fragments, cut only at keyframes) — a 4 s crash recovered 0 bytes. Fix:
+   `requestData()` flush every 1 s + `videoKeyFrameIntervalDuration: 1000`.
+   Crash at 4 s now recovers ~80 KB of playable MP4.
+**15/15 e2e checks pass** (MP4 happy path, WebM preference, state tracking,
+crash recovery + labeling, zero-chunk crash shows "nothing recoverable").
+Mic prompt now anchors inline in the recorder tab.
+
 ## Remaining sessions
-3. **Manual test pass + polish** — load unpacked, record screen/window/tab,
-   kill the browser mid-recording and verify recovery, mic mix, badge state.
-   Verify: MP4 file seekability/duration in players (fMP4 output), mixed
-   AudioContext audio under AAC, `chooseDesktopMedia` callback from a
-   suspended-then-woken SW; streamId consumption in offscreen on Windows.
+3b. **One manual check** (cannot be automated — Edge's picker ignores
+   auto-accept flags): click Start for real once, pick a screen, confirm
+   recording + MP4 plays/seeks in a desktop player. ~2 minutes, do during the
+   listing sitting (load `src/` unpacked).
 4. **Store listing** — artwork via `tools/extension-artwork`, screenshots,
    description, privacy ("no data collected" — fully local), build-zip.ps1.
    Needs a free CWS slot (Pay Decoder unpublish queued).

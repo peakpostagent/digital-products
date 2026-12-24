@@ -1,11 +1,10 @@
 {
   "manifest_version": 3,
   "name": "PeakRec Screen Recorder - No Watermark",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Record your screen, tab or window straight to MP4 or WebM. No watermark, no time limit, no account. Crash-proof saving.",
   "permissions": [
     "desktopCapture",
-    "offscreen",
     "storage"
   ],
   "background": {

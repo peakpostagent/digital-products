@@ -7,6 +7,7 @@
 var STR = {
   recovered: 'Recovered from crash',
   stillRecording: 'Recording now\u2026',
+  nothingRecoverable: 'Crashed \u2014 nothing recoverable',
   deleteConfirm: 'Delete this recording? This cannot be undone.'
 };
 // --------------------------------
@@ -54,7 +55,20 @@ function buildRow(rec, activeId) {
   var flag = row.querySelector('.rec-flag');
   if (rec.status === 'recording') {
     flag.hidden = false;
-    flag.textContent = (rec.id === activeId) ? STR.stillRecording : STR.recovered;
+    if (rec.id === activeId) {
+      flag.textContent = STR.stillRecording;
+    } else {
+      flag.textContent = STR.recovered;
+      // A crash before the first chunk flushed leaves nothing to play —
+      // say so instead of offering a dead Play button.
+      PeakRecDB.getChunkBlobs(rec.id).then(function (blobs) {
+        if (blobs.length === 0) {
+          flag.textContent = STR.nothingRecoverable;
+          row.querySelector('.play').disabled = true;
+          row.querySelector('.download').disabled = true;
+        }
+      });
+    }
   }
 
   var player = row.querySelector('.rec-player');

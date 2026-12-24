@@ -1,11 +1,10 @@
 // PeakRec popup — start/stop controls and option toggles.
+// Start opens the recorder tab (recorder/recorder.js), which hosts the
+// native picker and the MediaRecorder; the popup itself then closes.
 
 // ----- user-facing strings -----
 var STR = {
-  errCancelled: '', // picker cancelled — not an error worth showing
-  errAlready: 'A recording is already running.',
-  errStartFailed: 'Could not start recording: ',
-  errStopFailed: 'Could not stop the recording. Try the Stop sharing bar on screen.',
+  errStopFailed: 'Could not stop the recording. Use the Stop button in the recording tab.',
   mp4Unavailable: 'MP4 — needs a newer Chrome'
 };
 // --------------------------------
@@ -41,7 +40,7 @@ function init() {
     optMic.checked = prefs.micEnabled;
     optSystemAudio.checked = prefs.systemAudioEnabled;
     optFormat.value = (prefs.format === 'mp4' && !mp4Ok) ? 'webm' : prefs.format;
-    refreshMicHint();
+    micHint.hidden = !optMic.checked;
   });
 
   // Reflect current recording state.
@@ -51,7 +50,10 @@ function init() {
     }
   });
 
-  optMic.addEventListener('change', onMicToggle);
+  optMic.addEventListener('change', function () {
+    micHint.hidden = !optMic.checked;
+    savePrefs();
+  });
   optSystemAudio.addEventListener('change', savePrefs);
   optFormat.addEventListener('change', savePrefs);
   startBtn.addEventListener('click', onStart);
@@ -70,43 +72,17 @@ function savePrefs() {
   });
 }
 
-// Mic needs a one-time permission grant to the extension origin. The prompt
-// can't anchor to an offscreen document, so we open a tiny page for it.
-function onMicToggle() {
-  savePrefs();
-  refreshMicHint();
-  if (!optMic.checked) return;
-  navigator.permissions.query({ name: 'microphone' }).then(function (status) {
-    if (status.state !== 'granted') {
-      chrome.tabs.create({ url: chrome.runtime.getURL('permission/permission.html') });
-    }
-  }).catch(function () { /* permissions API unavailable — offscreen will degrade gracefully */ });
-}
-
-function refreshMicHint() {
-  if (!optMic.checked) { micHint.hidden = true; return; }
-  navigator.permissions.query({ name: 'microphone' }).then(function (status) {
-    micHint.hidden = (status.state === 'granted');
-  }).catch(function () { micHint.hidden = true; });
-}
-
+// Open the recorder tab with the chosen options; it takes over from here.
 function onStart() {
-  hideError();
-  startBtn.disabled = true;
-  chrome.runtime.sendMessage({
-    target: 'background',
-    action: 'start',
-    options: { mic: optMic.checked, systemAudio: optSystemAudio.checked, format: optFormat.value }
-  }).then(function (resp) {
-    startBtn.disabled = false;
-    if (resp && resp.ok) {
-      showRecording(Date.now());
-      return;
-    }
-    var code = resp && resp.error;
-    if (code === 'cancelled') return; // user closed the picker — nothing to report
-    if (code === 'already-recording') { showError(STR.errAlready); return; }
-    showError(STR.errStartFailed + (code || 'unknown'));
+  var q = new URLSearchParams({
+    mic: optMic.checked ? '1' : '0',
+    sys: optSystemAudio.checked ? '1' : '0',
+    format: optFormat.value
+  });
+  chrome.tabs.create({
+    url: chrome.runtime.getURL('recorder/recorder.html') + '?' + q.toString()
+  }).then(function () {
+    window.close();
   });
 }
 
@@ -115,7 +91,7 @@ function onStop() {
   chrome.runtime.sendMessage({ target: 'background', action: 'stop' }).then(function (resp) {
     stopBtn.disabled = false;
     if (resp && resp.ok) {
-      window.close(); // the library page opens with the finished file
+      window.close(); // the recorder tab turns into the library with the file
     } else {
       showError(STR.errStopFailed);
     }
@@ -136,8 +112,4 @@ function showError(text) {
   if (!text) return;
   errorBox.textContent = text;
   errorBox.hidden = false;
-}
-
-function hideError() {
-  errorBox.hidden = true;
 }
