@@ -86,3 +86,12 @@ No remote telemetry (paywall views, per-user bulk counts). Reasons:
 ReelGrab is not in the top 10 for "instagram downloader" (its 5 installs come from
 long-tail queries/name searches). Rank climbs with users + ratings, which is what
 stage 0 optimizes.
+
+## Lifetime-buyer retirement clause (2026-12-23)
+Selling $29 lifetime creates an obligation if ReelGrab is ever retired. Policy:
+retire only with (a) a final update that permanently unlocks Pro + a
+downloadable copy, or (b) Stripe refunds for lifetime purchases <12 months old.
+Honest caveat: ReelGrab is maintenance-dependent (Instagram DOM changes break
+downloaders within months), so a frozen "own copy" loses value fast — for this
+extension specifically, refunding recent lifetime buyers is the cleaner exit.
+Unpublishing alone never uninstalls or breaks existing users on day one.
