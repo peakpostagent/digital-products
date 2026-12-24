@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VaultLink — Privacy Policy</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1f2430; }
+  h1 { font-size: 26px; } h2 { font-size: 19px; margin-top: 28px; }
+  code { background: #f1f3f7; padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<h1>VaultLink — Privacy Policy</h1>
+<p><em>Effective: December 24, 2026</em></p>
+
+<h2>The short version</h2>
+<p>VaultLink collects nothing. Your library is stored only in your browser,
+on your computer. The extension makes no network requests to us or to any
+analytics service — we have no servers, no accounts, and no way to see what
+you save.</p>
+
+<h2>What is stored, and where</h2>
+<p>Saved links, titles, thumbnails, notes, tags, folders, settings, and the
+salted hash of your PIN (never the PIN itself) are stored locally using the
+browser's storage (<code>chrome.storage</code> and IndexedDB). This data
+never leaves your device. Clearing your browser data deletes it.</p>
+
+<h2>What is NOT collected</h2>
+<ul>
+  <li>No analytics, telemetry, or usage tracking of any kind</li>
+  <li>No browsing history</li>
+  <li>No account, email, or personal information</li>
+  <li>Nothing is transmitted to the developer or any third party</li>
+</ul>
+
+<h2>Permissions, explained</h2>
+<ul>
+  <li><strong>storage</strong> — keeps your library and settings on your device.</li>
+  <li><strong>contextMenus</strong> — adds the right-click "Save to VaultLink" entries.</li>
+  <li><strong>activeTab + scripting</strong> — reads the current page's title and
+      video preview image, only when you click "Save this video".</li>
+  <li><strong>x.com / twitter.com access</strong> — shows the on-video save button
+      and the optional viewing toggles there. The optional reveal toggle only
+      clicks the "Show" control X itself displays to your signed-in account;
+      it never works around anything X withholds from you.</li>
+</ul>
+
+<h2>Thumbnails</h2>
+<p>When you save a video, VaultLink downscales the page's existing preview
+image and stores that small copy locally so your library works offline. The
+request for that image goes to the site hosting it, exactly as when the page
+displayed it; no request goes anywhere else.</p>
+
+<h2>Changes</h2>
+<p>If a future version changes any of this (for example, an optional paid
+feature that stores files locally with encryption), this policy and the
+listing will be updated before that version ships.</p>
+
+<h2>Contact</h2>
+<p>Use the support link on the Chrome Web Store listing.</p>
+</body>
+</html>
