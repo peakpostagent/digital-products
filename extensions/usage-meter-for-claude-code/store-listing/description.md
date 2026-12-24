@@ -1,8 +1,8 @@
 # CWS Description — Usage Meter for Claude Code
 
-Stop hitting Claude usage limits blind.
+See the lockout coming.
 
-If you work in Claude Code (the CLI), there is no usage bar anywhere in sight — the first warning you get is often the lockout itself. But Claude's session and weekly limits are account-wide: the usage page on claude.ai already shows the very numbers that govern your terminal sessions. This extension puts those numbers on your toolbar.
+Claude Code has no usage bar — the first warning is usually the lockout itself. This puts your real usage percentage on your toolbar, color-coded, synced from your own claude.ai usage page. Free, local-only, no account. (Not affiliated with Anthropic.)
 
 HOW IT WORKS
 

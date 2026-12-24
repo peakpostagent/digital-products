@@ -1,8 +1,8 @@
 # Chat Archive & Search for Claude — CWS detailed description
 
-Your claude.ai conversations hold your best prompts, code snippets, research threads, and decisions — but finding them again means scrolling through an endless sidebar. Since the October 2026 wave of "I need my chats searchable and local" posts, one thing is clear: people want a copy of their AI conversations that they own, can search instantly, and that lives on their own machine.
+Finally, search your Claude chats.
 
-Chat Archive & Search for Claude does exactly that. Click one button on claude.ai and the conversation you are reading is saved into a private, local, full-text-searchable archive in your browser. No account, no cloud, no subscription.
+One click saves the conversation you're reading into a private archive on your computer — then find anything again in seconds with full-text search. Free. No account, no cloud, no subscription. (Not affiliated with Anthropic.)
 
 HOW IT WORKS
 

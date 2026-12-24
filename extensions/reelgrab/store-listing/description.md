@@ -1,6 +1,6 @@
 # ReelGrab — CWS Detailed Description
 
-The last video saver you'll install that actually keeps working.
+Unlimited one-click saves, free — and the price of everything else is printed right here on the listing.
 
 Browse the category and you'll see the pattern: the biggest "free" downloader has 700,000 users, two stars, and hasn't shipped an update in months. The polished suites want $14.50 a month for a download button. ReelGrab is the third option — actively maintained, free for everything you actually do daily, and honest about its limits and its price.
 

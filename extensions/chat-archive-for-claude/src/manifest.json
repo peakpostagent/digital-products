@@ -1,10 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Chat Archive & Search for Claude",
-  "version": "1.0.0",
-  "description": "Save claude.ai chats to a local, searchable archive. Data never leaves your browser. Not affiliated with or endorsed by Anthropic.",
-  "permissions": ["storage"],
-  "host_permissions": ["https://claude.ai/*"],
+  "version": "1.0.1",
+  "description": "Finally search your Claude chats. One click saves any chat to a private local archive. Free, no account, no cloud. Unofficial.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://claude.ai/*"
+  ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "Chat Archive & Search for Claude",
@@ -16,8 +20,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*"],
-      "js": ["content/content.js"],
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
