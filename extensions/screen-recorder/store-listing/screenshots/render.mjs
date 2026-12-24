@@ -16,6 +16,7 @@ const PAGES = [
   { file: 'screenshot-2.html', out: 'screenshot-2.png',  w: 1280, h: 800 },
   { file: 'screenshot-3.html', out: 'screenshot-3.png',  w: 1280, h: 800 },
   { file: 'screenshot-4.html', out: 'screenshot-4.png',  w: 1280, h: 800 },
+  { file: 'screenshot-5.html', out: 'screenshot-5.png',  w: 1280, h: 800 },
   { file: 'promo-small.html',  out: 'promo-small.png',   w: 440,  h: 280 },
   { file: 'marquee.html',      out: 'marquee.png',       w: 1400, h: 560 },
 ];

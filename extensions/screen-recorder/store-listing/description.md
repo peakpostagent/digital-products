@@ -1,39 +1,52 @@
 # PeakRec Screen Recorder — detailed description (paste below this line)
 
-Record your screen, a window, or a single tab — and get a file that just works.
+A screen recorder that's actually free: no watermark, no time limit, no video cap, no account.
 
-PeakRec is a free screen recorder with none of the catches that plague the category:
+One click records the tab you're on — no new page, no setup — straight to an MP4 that plays everywhere.
 
-🚫 NO WATERMARK — ever. Your recording is yours, clean.
-⏱ NO TIME LIMIT — record for 2 minutes or 2 hours.
-👤 NO ACCOUNT — no sign-up, no email, no "free trial". Install and record.
-💾 NO UPLOAD — recordings never leave your computer.
+━━━━━━━━━━━━━━━━━━━━━━
+
+✅ THE FREE IS REAL
+
+Not a trial. Not a teaser tier:
+
+🚫 NO WATERMARK — your recording is yours, clean.
+⏱ NO TIME LIMIT — record 2 minutes or 2 hours.
+📼 NO VIDEO CAP — keep as many recordings as you like.
+👤 NO ACCOUNT — no sign-up, no email, nothing to log into.
+☁️ NO UPLOAD — your videos never leave your computer.
+
+Other "free" screen recorders cut you off at 5 or 30 minutes, stop you after 10 or 25 videos, stamp a watermark on your work, or lock MP4 export behind a subscription. PeakRec does none of these. Recording on your computer has no watermark, no time limit and no video cap.
+
+💡 HOW CAN IT BE FREE?
+
+Recording runs entirely on your computer, so it costs us nothing to run. Optional online extras (like instant share links) may be offered as paid add-ons — they would only ever add to what's here.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 
 ⚡ ONE CLICK, NO PAGE SWAP
 
-Click the icon, hit "Record this tab" — recording starts instantly on the page you're already on. No new tab opens, no picker, no setup screen. Need the whole screen or another window instead? "Record screen or window" is one click below it.
+Click the icon, hit "Record this tab" — recording starts instantly on the page you're already on. Need the whole screen or another window? "Record screen or window" is one click below it.
 
 🎬 RECORDS STRAIGHT TO MP4
 
-Most browser recorders hand you a WebM file that won't open in your video editor, won't upload where you need it, and needs a converter. PeakRec records directly to MP4 (H.264) — the format that plays everywhere — with zero conversion wait. The file is ready the instant you hit stop. Prefer smaller files? Switch to WebM with one click.
+Most browser recorders hand you a WebM file that won't open in your video editor and needs a converter. PeakRec records directly to MP4 (H.264) — with zero conversion wait. The file is ready the instant you hit stop. Prefer smaller files? Switch to WebM with one click.
 
 🛟 CRASH-PROOF BY DESIGN
 
-Every second of your recording is saved to disk as it records. Browser crashed? Tab closed by accident? Computer died 40 minutes into a take? Open the library — your recording is there, labeled "Recovered from crash," playable and downloadable. You lose at most about one second.
+Every second of your recording is saved as it records. Browser crashed? Tab closed by accident? Computer died 40 minutes into a take? Open the library — your recording is there, labeled "Recovered from crash," playable and downloadable. You lose at most about one second.
 
 🎤 AUDIO YOUR WAY
 
 Record system/tab audio, your microphone, or both mixed together. Perfect for tutorials, bug reports, demos, and voiceovers.
 
-📼 A SIMPLE LOCAL LIBRARY
+💾 SAVED TO YOUR DISK, AUTOMATICALLY
 
-Every recording lands in a clean library page: play it, download it (named screen-recording-2026-12-23_14-05-33.mp4 so you can find it later), or delete it. Everything is stored locally in your browser.
+When you stop, the file downloads to your Downloads folder by itself (you can turn this off). The library page lets you play, re-download, or delete any recording — and since the library lives in browser storage, which clearing browser data removes, the auto-download means your file is already safe on disk.
 
 🔒 ACTUALLY PRIVATE
 
-PeakRec collects no data. No analytics, no tracking, no cloud, no account. The permissions are exactly what a recorder needs — capture the tab or screen you chose, and remember your settings locally. No access to any website, no network requests at all.
+No analytics, no tracking, no cloud, no account. PeakRec has no access to any website and makes zero network requests. The Chrome Web Store privacy tab says "no data collected" because there is genuinely nothing collected.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 
@@ -41,10 +54,6 @@ HOW TO USE
 
 1. Click the PeakRec icon.
 2. Click "Record this tab" — recording starts right where you are. (Or "Record screen or window" to pick another source.)
-3. Click the icon again and hit "Stop & save". Your file is ready in the library.
+3. Click the icon again and hit "Stop & save". Your MP4 is in Downloads.
 
-FREE — THE HONEST VERSION
-
-Everything above is free and unlimited. A future Pro tier may add optional cloud share links for teams — recording itself will always stay free, unlimited, and watermark-free.
-
-Questions or a feature request? Email peakpostagent@gmail.com — it goes straight to the developer.
+Questions or a feature request? Use this listing's support link — it goes straight to the developer.

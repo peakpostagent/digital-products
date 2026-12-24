@@ -17,14 +17,14 @@ unpacked, then:
 
 ## Store listing tab
 
-### Item name (max 45 chars — 43 used; matches manifest `name`)
+### Item name (max 45 chars — 44 used; matches manifest `name`)
 ```
-PeakRec Screen Recorder — MP4, No Watermark
+PeakRec — Free Screen Recorder, No Watermark
 ```
 
-### Summary (max 132 chars — 119 used; same as manifest `description`)
+### Summary (max 132 chars — 121 used; same as manifest `description`)
 ```
-Record your screen, tab or window straight to MP4 or WebM. No watermark, no time limit, no account. Crash-proof saving.
+Actually free: no watermark, no time limit, no video cap, no account. Records your screen, tab or window straight to MP4.
 ```
 
 ### Detailed description
@@ -45,11 +45,12 @@ English (United States)
 ### Store icon (128x128)
 Upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\src\icons\icon128.png`
 
-### Screenshots (1280x800) — upload all 4, in this order
-1. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-1.png` (hero: MP4, no watermark)
-2. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-2.png` (crash-proof library)
-3. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-3.png` (format choice)
-4. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-4.png` (privacy/local library)
+### Screenshots (1280x800) — upload all 5, in this order
+1. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-1.png` (hero: actually free)
+2. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-5.png` (comparison table: the deal at a glance)
+3. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-2.png` (crash-proof library)
+4. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-3.png` (format choice)
+5. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-4.png` (privacy/local library)
 
 ### Small promo tile (440x280)
 Upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\promo-small.png`
@@ -155,6 +156,13 @@ All regions
 ```
 
 ---
+
+## Pre-Pro reminder
+
+The description and privacy screenshot claim **zero network requests** — true
+today (no host permissions). The Pro release (cloud share links) must update
+the description, privacy policy, privacy screenshot, and CWS data-usage
+answers in the same submission that adds the network capability.
 
 ## Submission record
 
