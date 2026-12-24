@@ -2,13 +2,17 @@
 // Lists everything in IndexedDB, newest first. A recording left in status
 // "recording" by a crash (and not currently running) is shown with a
 // "Recovered" badge — its stored chunks still play and download fine.
+// A recording that just finished (?rec=<id>) is auto-downloaded (pref,
+// default on): browser storage is wiped by "Clear browsing data", so the
+// file must reach the user's disk without them having to remember to click.
 
 // ----- user-facing strings -----
 var STR = {
   recovered: 'Recovered from crash',
   stillRecording: 'Recording now\u2026',
   nothingRecoverable: 'Crashed \u2014 nothing recoverable',
-  deleteConfirm: 'Delete this recording? This cannot be undone.'
+  deleteConfirm: 'Delete this recording? This cannot be undone.',
+  savedNote: 'Saved to your Downloads folder'
 };
 // --------------------------------
 
@@ -83,16 +87,7 @@ function buildRow(rec, activeId) {
   });
 
   row.querySelector('.download').addEventListener('click', function () {
-    PeakRecDB.assembleBlob(rec.id, rec.mimeType).then(function (blob) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = PeakRecFormat.buildFilename(
-        new Date(rec.startedAt),
-        PeakRecFormat.extForMime(rec.mimeType)
-      );
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-    });
+    downloadRecording(rec, row);
   });
 
   row.querySelector('.delete').addEventListener('click', function () {
@@ -103,14 +98,50 @@ function buildRow(rec, activeId) {
   return row;
 }
 
+function downloadRecording(rec, row) {
+  return PeakRecDB.assembleBlob(rec.id, rec.mimeType).then(function (blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = PeakRecFormat.buildFilename(
+      new Date(rec.startedAt),
+      PeakRecFormat.extForMime(rec.mimeType)
+    );
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    if (row) {
+      var note = row.querySelector('.rec-saved');
+      if (note) { note.textContent = STR.savedNote; note.hidden = false; }
+    }
+  });
+}
+
 function refreshEmpty() {
   emptyEl.hidden = listEl.children.length > 0;
 }
 
-// ?rec=<id> in the URL (set when a recording just finished): scroll to it.
+// ?rec=<id> in the URL (set when a recording just finished): scroll to it
+// and auto-download it — browser storage is not a safe permanent home
+// ("Clear browsing data" wipes it), so the file goes to disk by default.
 function highlightFromUrl() {
   var id = new URLSearchParams(location.search).get('rec');
   if (!id) return;
   var row = listEl.querySelector('[data-id="' + CSS.escape(id) + '"]');
   if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  chrome.storage.local.get({ autoDownload: true }).then(function (prefs) {
+    if (!prefs.autoDownload) return;
+    PeakRecDB.getRecording(id).then(function (rec) {
+      if (rec && rec.status === 'done') downloadRecording(rec, row);
+    });
+  });
+}
+
+// Auto-download preference toggle in the header.
+var autoDl = document.getElementById('auto-download');
+if (autoDl) {
+  chrome.storage.local.get({ autoDownload: true }).then(function (prefs) {
+    autoDl.checked = prefs.autoDownload;
+  });
+  autoDl.addEventListener('change', function () {
+    chrome.storage.local.set({ autoDownload: autoDl.checked });
+  });
 }

@@ -9,6 +9,11 @@
   <header>
     <h1>My recordings</h1>
     <p class="sub">Stored locally in your browser. Nothing is uploaded anywhere.</p>
+    <p class="sub warn">Browser storage is not permanent — "Clear browsing data" removes it. Download anything you want to keep.</p>
+    <label class="auto-dl">
+      <input type="checkbox" id="auto-download" checked>
+      <span>Auto-download when a recording finishes</span>
+    </label>
   </header>
 
   <main>
@@ -22,6 +27,7 @@
         <span class="rec-date"></span>
         <span class="rec-stats"></span>
         <span class="rec-flag" hidden></span>
+        <span class="rec-saved" hidden></span>
       </div>
       <div class="rec-actions">
         <button class="play">Play</button>

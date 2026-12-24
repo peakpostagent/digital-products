@@ -88,3 +88,11 @@ button.delete { color: #fca5a5; }
   text-align: center;
   padding: 48px 0;
 }
+
+/* storage warning + auto-download pref */
+.sub.warn { color: #f59e0b; margin-top: 4px; }
+.auto-dl {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 10px; font-size: 13px; color: #9aa0ae; cursor: pointer;
+}
+.rec-saved { color: #4ade80; font-size: 12.5px; }

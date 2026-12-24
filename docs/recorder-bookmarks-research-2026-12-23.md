@@ -124,3 +124,27 @@ different, bigger fight than this brief.
 - Free tier has zero server dependency, so the extension can launch
   free-only and the paid cloud tier can ship in a point release once the
   Cloudflare account exists.
+
+---
+
+## Addendum 2026-12-24 — second-opinion review adopted (user-supplied)
+
+Corrected competitor pricing (Dec 2026, recheck before publishing comparisons):
+- Screencastify: free = 10 videos / 30 min / watermark / 1080p / 5 exports per
+  format. Starter $7/user/mo annual ($18 monthly) = 60 min, no watermark.
+  Pro $10/user/mo annual ($24 monthly) = 180 min, 4K.
+- Loom: free = 25 videos / 5 min / 720p. Business $18/user/mo (not $12.50).
+
+Plan changes adopted:
+1. **Data-loss fix (shipped in v1.0.0)**: IndexedDB is wiped by "Clear browsing
+   data" → finished recordings now AUTO-DOWNLOAD to disk by default (pref
+   toggle in the library), plus an explicit storage warning in the library
+   header. Done before launch, not after the 1-star reviews.
+2. **Monthly price floor**: $2.99/mo vs $19/yr was a bad anchor
+   ($35.88/yr monthly-equivalent). Pro launches at **$4.99/mo · $19/yr ·
+   $39 lifetime** (monthly = convenience price, yearly = the deal).
+3. **More Pro levers that respect "local = free forever"**: share-link viewer
+   counts (server-side anyway) and share-page quality options. 4K capture
+   stays free (already shipped locally). Cloud knobs for later tuning:
+   10 GB storage, active-link count (e.g. 25) — adjust conversion pressure
+   without touching any free local feature.
