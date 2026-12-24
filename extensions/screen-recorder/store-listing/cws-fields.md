@@ -3,10 +3,15 @@
 Every dashboard field, in dashboard order, with the exact value to paste.
 Package to upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\peakrec-screen-recorder-v1.0.0.zip`
 
-**BEFORE submitting:** the one manual check automation can't do — load
-`extensions/screen-recorder/src` unpacked, click Start, pick a screen in the
-real picker, record ~10 s, stop, and confirm the MP4 plays and seeks in a
-desktop player. (~2 minutes. Everything else is covered by 15 e2e + 16 unit tests.)
+**BEFORE submitting:** the two manual checks automation can't do (Chrome gates
+both on a real toolbar click) — load
+`C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\src`
+unpacked, then:
+1. Click the icon → "Record this tab" → recording starts with NO new page;
+   stop from the popup → library opens with the file.
+2. Click the icon → "Record screen or window…" → pick a screen → record ~10 s
+   → stop → confirm the MP4 plays and seeks in a desktop player.
+(~3 minutes. Everything else is covered by the e2e + unit suites.)
 
 ---
 
@@ -82,9 +87,19 @@ No
 Records the user's screen, window or tab to a local video file (MP4 or WebM) that stays on their device.
 ```
 
+### Permission justification — tabCapture
+```
+Records the user's current tab when they click "Record this tab" in the popup — the extension's primary action. Capture can only start from that explicit click (user gesture). No captured media is transmitted anywhere — recordings are written to the browser's local IndexedDB on the user's device.
+```
+
 ### Permission justification — desktopCapture
 ```
-Shows Chrome's native source picker so the user can choose which screen, window or tab to record. It is invoked only when the user clicks "Start recording" and is the extension's core function. No captured media is transmitted anywhere — recordings are written to the browser's local IndexedDB on the user's device.
+Shows Chrome's native source picker so the user can choose which screen, window or tab to record when they click "Record screen or window". It is invoked only by that click and is a core recording function. No captured media is transmitted anywhere — recordings are written to the browser's local IndexedDB on the user's device.
+```
+
+### Permission justification — offscreen
+```
+Hosts the current-tab recording in an offscreen document (reason: USER_MEDIA) so the user can keep working on their page while recording, without a new tab being opened. The document exists only for the duration of a recording and only processes the media stream locally.
 ```
 
 ### Permission justification — storage

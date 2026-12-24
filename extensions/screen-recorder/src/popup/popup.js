@@ -1,17 +1,24 @@
 // PeakRec popup — start/stop controls and option toggles.
-// Start opens the recorder tab (recorder/recorder.js), which hosts the
-// native picker and the MediaRecorder; the popup itself then closes.
+// "Record this tab" starts instantly: the popup grabs a tabCapture streamId
+// (user gesture required, so it must happen HERE) and hands it to the
+// offscreen document via the background — no new page opens.
+// "Record screen or window…" opens the recorder tab, because the native
+// picker has to anchor to a visible page.
 
 // ----- user-facing strings -----
 var STR = {
   errStopFailed: 'Could not stop the recording. Use the Stop button in the recording tab.',
-  mp4Unavailable: 'MP4 — needs a newer Chrome'
+  errTabCapture: "This page can't be recorded (Chrome blocks its own pages and the Web Store). Try \u201cRecord screen or window\u201d.",
+  errStartFailed: 'Could not start recording: ',
+  mp4Unavailable: 'MP4 — needs a newer Chrome',
+  micNeedsGrant: 'Allow the microphone in the tab that just opened, then press record again.'
 };
 // --------------------------------
 
 var idleView = document.getElementById('idle-view');
 var recordingView = document.getElementById('recording-view');
-var startBtn = document.getElementById('start-btn');
+var startTabBtn = document.getElementById('start-tab-btn');
+var startScreenBtn = document.getElementById('start-screen-btn');
 var stopBtn = document.getElementById('stop-btn');
 var optMic = document.getElementById('opt-mic');
 var optSystemAudio = document.getElementById('opt-system-audio');
@@ -56,7 +63,8 @@ function init() {
   });
   optSystemAudio.addEventListener('change', savePrefs);
   optFormat.addEventListener('change', savePrefs);
-  startBtn.addEventListener('click', onStart);
+  startTabBtn.addEventListener('click', onStartTab);
+  startScreenBtn.addEventListener('click', onStartScreen);
   stopBtn.addEventListener('click', onStop);
   recordingsLink.addEventListener('click', function (e) {
     e.preventDefault();
@@ -72,8 +80,61 @@ function savePrefs() {
   });
 }
 
-// Open the recorder tab with the chosen options; it takes over from here.
-function onStart() {
+// Record the tab the user is on, with no page change at all.
+function onStartTab() {
+  startTabBtn.disabled = true;
+  ensureMicGrant().then(function (micOk) {
+    if (!micOk) {
+      startTabBtn.disabled = false;
+      showError(STR.micNeedsGrant);
+      return;
+    }
+    chrome.tabs.query({ active: true, currentWindow: true }).then(function (tabs) {
+      if (!tabs[0]) throw new Error('no active tab');
+      chrome.tabCapture.getMediaStreamId({ targetTabId: tabs[0].id }, function (streamId) {
+        if (chrome.runtime.lastError || !streamId) {
+          startTabBtn.disabled = false;
+          showError(STR.errTabCapture);
+          return;
+        }
+        chrome.runtime.sendMessage({
+          target: 'background',
+          action: 'startTabCapture',
+          streamId: streamId,
+          options: {
+            mic: optMic.checked,
+            sys: optSystemAudio.checked,
+            format: optFormat.value
+          }
+        }).then(function (resp) {
+          if (resp && resp.ok) {
+            window.close(); // badge turns REC; the user never leaves their page
+          } else {
+            startTabBtn.disabled = false;
+            showError(STR.errStartFailed + ((resp && resp.error) || 'unknown'));
+          }
+        });
+      });
+    }).catch(function (err) {
+      startTabBtn.disabled = false;
+      showError(STR.errStartFailed + String(err && err.message || err));
+    });
+  });
+}
+
+// The offscreen document can't show a mic prompt, so the grant has to exist
+// before a tab recording starts. If it doesn't, open the one-time grant page.
+function ensureMicGrant() {
+  if (!optMic.checked) return Promise.resolve(true);
+  return navigator.permissions.query({ name: 'microphone' }).then(function (status) {
+    if (status.state === 'granted') return true;
+    chrome.tabs.create({ url: chrome.runtime.getURL('permission/permission.html') });
+    return false;
+  }).catch(function () { return true; }); // can't query -> let the recording try
+}
+
+// Screen/window needs the native picker, which must anchor to a visible page.
+function onStartScreen() {
   var q = new URLSearchParams({
     mic: optMic.checked ? '1' : '0',
     sys: optSystemAudio.checked ? '1' : '0',
@@ -91,7 +152,7 @@ function onStop() {
   chrome.runtime.sendMessage({ target: 'background', action: 'stop' }).then(function (resp) {
     stopBtn.disabled = false;
     if (resp && resp.ok) {
-      window.close(); // the recorder tab turns into the library with the file
+      window.close(); // the library opens with the finished file
     } else {
       showError(STR.errStopFailed);
     }

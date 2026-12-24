@@ -39,8 +39,12 @@
 
   <h2>Permissions explained</h2>
   <ul>
+    <li><code>tabCapture</code> — records the tab you are on when you click "Record this tab."
+        It can only start after you click the extension's button.</li>
     <li><code>desktopCapture</code> — shows Chrome's own picker so you can choose which screen,
-        window, or tab to record. It is used only when you click "Start recording."</li>
+        window, or tab to record. It is used only when you click "Record screen or window."</li>
+    <li><code>offscreen</code> — a hidden extension page that hosts the recording while you stay
+        on your page, so no new tab has to open. It exists only while a tab recording runs.</li>
     <li><code>storage</code> — saves your format/audio preferences locally.</li>
     <li>Microphone access, if you enable the mic toggle, is requested through Chrome's standard
         permission prompt and used only while you are recording.</li>

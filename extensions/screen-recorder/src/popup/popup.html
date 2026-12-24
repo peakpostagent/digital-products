@@ -14,23 +14,27 @@
   <main>
     <!-- Idle view -->
     <section id="idle-view">
-      <label class="select-row">
-        <span>Format</span>
-        <select id="opt-format">
-          <option value="mp4">MP4 — plays everywhere</option>
-          <option value="webm">WebM — smaller files</option>
-        </select>
-      </label>
-      <label class="toggle-row">
-        <input type="checkbox" id="opt-system-audio" checked>
-        <span>System / tab audio</span>
-      </label>
-      <label class="toggle-row">
-        <input type="checkbox" id="opt-mic">
-        <span>Microphone</span>
-      </label>
-      <p class="hint" id="mic-hint" hidden>Chrome will ask for microphone access once, in the recording tab.</p>
-      <button id="start-btn" class="primary">Start recording</button>
+      <button id="start-tab-btn" class="primary">Record this tab</button>
+      <button id="start-screen-btn" class="secondary">Record screen or window&hellip;</button>
+
+      <div class="options">
+        <label class="select-row">
+          <span>Format</span>
+          <select id="opt-format">
+            <option value="mp4">MP4 — plays everywhere</option>
+            <option value="webm">WebM — smaller files</option>
+          </select>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="opt-system-audio" checked>
+          <span>System / tab audio</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="opt-mic">
+          <span>Microphone</span>
+        </label>
+        <p class="hint" id="mic-hint" hidden>Chrome asks for microphone access once.</p>
+      </div>
     </section>
 
     <!-- Recording view -->

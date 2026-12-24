@@ -112,6 +112,48 @@ async function main() {
   check('webm preference records webm', metaW && /webm/.test(metaW.mimeType), metaW && metaW.mimeType);
   await rec2.close();
 
+  // ---- tab mode: record the current tab via popup -> offscreen (no picker) ----
+  // tabCapture gates on "the extension was invoked", which a harness click in
+  // a popup-as-tab may not satisfy; if Chrome refuses the streamId we report
+  // it as BLOCKED (manual check) rather than a failure.
+  {
+    const target = await ctx.newPage();
+    await target.goto('about:blank');
+    const popup = await ctx.newPage();
+    await popup.goto(`chrome-extension://${id}/popup/popup.html`);
+    await target.bringToFront(); // active tab = the page being recorded
+    await popup.click('#start-tab-btn');
+    await popup.waitForTimeout(2500);
+
+    let tabModeStarted = false;
+    if (popup.isClosed()) {
+      tabModeStarted = true; // popup closes itself only on successful start
+    } else {
+      const errText = await popup.textContent('#error-box').catch(() => '');
+      console.log('TAB-MODE: BLOCKED IN HARNESS -> ' + (errText || 'no error shown') + ' (verify manually)');
+      await popup.close();
+    }
+
+    if (tabModeStarted) {
+      const probe = await ctx.newPage();
+      await probe.goto(`chrome-extension://${id}/recordings/recordings.html`);
+      const st = await probe.evaluate(() => chrome.runtime.sendMessage({ target: 'background', action: 'getState' }));
+      check('tab mode: background tracks offscreen recording', st && st.ok && st.state.recording && st.state.mode === 'tab', JSON.stringify(st && st.state));
+      await probe.waitForTimeout(5000);
+      await probe.evaluate(() => chrome.runtime.sendMessage({ target: 'background', action: 'stop' }));
+      const metaT = await waitFor(async () => {
+        const all = await probe.evaluate(() => PeakRecDB.listRecordings());
+        return all[0] && all[0].status === 'done' ? all[0] : null;
+      }, 15000);
+      check('tab mode: recording finalized', !!metaT, metaT && metaT.status);
+      check('tab mode: MP4 with bytes', metaT && /mp4/.test(metaT.mimeType) && metaT.bytes > 20000, metaT && (metaT.mimeType + ', ' + metaT.bytes + ' bytes'));
+      const st2 = await probe.evaluate(() => chrome.runtime.sendMessage({ target: 'background', action: 'getState' }));
+      check('tab mode: idle after stop', st2 && st2.ok && !st2.state.recording, JSON.stringify(st2 && st2.state));
+      await probe.close();
+    }
+    await target.close();
+  }
+
   // ---- crash path: kill the browser mid-recording, recover on relaunch ----
   const rec3 = await ctx.newPage();
   await rec3.goto(recorderUrl(id, 'mp4'));

@@ -1,9 +1,9 @@
-// PeakRec — recording host tab.
+// PeakRec — screen/window recording host tab.
 // chrome.desktopCapture needs a visible page to anchor its picker (it returns
-// null instantly from a service worker), so this tab is where the picker,
-// the capture and the MediaRecorder all live. Every chunk is written to
-// IndexedDB the moment it arrives — a crash or closed tab loses at most the
-// last second, and the library page recovers the rest (lib/db.js).
+// null instantly from a service worker), so THIS mode gets a dedicated tab:
+// picker, capture and recording all live here. Current-tab recording has no
+// picker, so it runs invisibly in the offscreen document instead.
+// The recording engine itself is shared: lib/record-core.js.
 //
 // Opened by the popup as: recorder.html?mic=1&sys=1&format=mp4
 // Test hook: &e2efake=1 skips the native picker and records the fake camera
@@ -33,16 +33,10 @@ var timerEl = document.getElementById('rec-timer');
 var stopBtn = document.getElementById('stop-btn');
 var hintEl = document.getElementById('hint');
 
-var recorder = null;
+var session = null;
 var audioCtx = null;       // global so mixed audio isn't GC'd mid-recording
 var allTracks = [];
-var recordingId = 'rec-' + Date.now();
-var chunkSeq = 0;
-var startedAt = 0;
-var bytesWritten = 0;
-var pendingWrites = [];
 var timerHandle = null;
-var flushHandle = null;
 
 chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
   if (msg && msg.target === 'recorder' && msg.action === 'stop') {
@@ -60,11 +54,28 @@ function start() {
       statusEl.textContent = STR.cancelled;
       return;
     }
-    return beginRecording(stream);
-  }).catch(function (err) {
-    statusEl.textContent = STR.captureFailed + String(err && err.message || err);
-    reportToBackground('recordingError', { error: String(err && err.message || err) });
-  });
+    allTracks = allTracks.concat(stream.getTracks());
+    return PeakRecCore.start(stream, { format: options.format, onError: onCaptureError })
+      .then(function (s) {
+        session = s;
+        session.done.then(function (recordingId) {
+          releaseTracks();
+          reportToBackground('recordingStopped', { recordingId: recordingId });
+          // Hand this tab over to the library, focused on the new file.
+          location.href = '../recordings/recordings.html?rec=' + encodeURIComponent(recordingId);
+        });
+        showRecordingUi();
+        reportToBackground('recordingStarted', {
+          recordingId: session.recordingId,
+          startedAt: session.startedAt
+        });
+      });
+  }).catch(onCaptureError);
+}
+
+function onCaptureError(err) {
+  statusEl.textContent = STR.captureFailed + String(err && err.message || err);
+  reportToBackground('recordingError', { error: String(err && err.message || err) });
 }
 
 // Resolve a MediaStream to record, or null if the user cancelled the picker.
@@ -136,80 +147,14 @@ function mixStreams(desktop, mic) {
   return new MediaStream(desktop.getVideoTracks().concat(dest.stream.getAudioTracks()));
 }
 
-function beginRecording(stream) {
-  allTracks = allTracks.concat(stream.getTracks());
-  var mimeType = PeakRecFormat.pickMimeType(
-    MediaRecorder.isTypeSupported.bind(MediaRecorder),
-    options.format
-  );
-  startedAt = Date.now();
-
-  return PeakRecDB.createRecording({
-    id: recordingId,
-    startedAt: startedAt,
-    mimeType: mimeType
-  }).then(function () {
-    recorder = new MediaRecorder(stream, {
-      mimeType: mimeType,
-      videoBitsPerSecond: 8000000,
-      // MP4 fragments can only cut at keyframes; ask for one every second so
-      // crash recovery stays ~1 s even in MP4 (ignored where unsupported).
-      videoKeyFrameIntervalDuration: 1000
-    });
-    recorder.ondataavailable = onChunk;
-    recorder.onstop = finalize;
-    recorder.onerror = function (e) {
-      statusEl.textContent = STR.captureFailed + String(e.error || e);
-      reportToBackground('recordingError', { error: String(e.error || e) });
-    };
-
-    var videoTrack = stream.getVideoTracks()[0];
-    if (videoTrack) videoTrack.addEventListener('ended', stopRecording); // Chrome's "Stop sharing" bar
-
-    recorder.start(1000); // 1 chunk/second -> crash-proof persistence
-    // Edge's MP4 muxer ignores the timeslice and buffers several seconds per
-    // fragment; requestData() forces a flush so a crash still loses ≤ ~1 s.
-    flushHandle = setInterval(function () {
-      if (recorder && recorder.state === 'recording') recorder.requestData();
-    }, 1000);
-    showRecordingUi();
-    reportToBackground('recordingStarted', { recordingId: recordingId, startedAt: startedAt });
-  });
-}
-
-function onChunk(event) {
-  if (!event.data || event.data.size === 0) return;
-  bytesWritten += event.data.size;
-  var seq = chunkSeq++;
-  pendingWrites.push(PeakRecDB.appendChunk(recordingId, seq, event.data).catch(function () {}));
-}
-
 function stopRecording() {
-  if (recorder && recorder.state !== 'inactive') {
+  if (session) {
     statusEl.textContent = STR.saving;
-    recorder.stop(); // flushes the final chunk, then finalize() runs
+    session.stop();
   }
 }
 
-function finalize() {
-  var duration = Date.now() - startedAt;
-  Promise.all(pendingWrites).then(function () {
-    return PeakRecDB.updateRecording(recordingId, {
-      status: 'done',
-      duration: duration,
-      bytes: bytesWritten,
-      chunkCount: chunkSeq
-    });
-  }).then(function () {
-    releaseTracks();
-    reportToBackground('recordingStopped', { recordingId: recordingId });
-    // Hand this tab over to the library, focused on the new file.
-    location.href = '../recordings/recordings.html?rec=' + encodeURIComponent(recordingId);
-  });
-}
-
 function releaseTracks() {
-  if (flushHandle) { clearInterval(flushHandle); flushHandle = null; }
   allTracks.forEach(function (t) {
     try { t.stop(); } catch (e) { /* already stopped */ }
   });
@@ -227,7 +172,7 @@ function showRecordingUi() {
   hintEl.hidden = false;
   stopBtn.addEventListener('click', stopRecording);
   timerHandle = setInterval(function () {
-    timerEl.textContent = PeakRecFormat.formatDuration(Date.now() - startedAt);
+    timerEl.textContent = PeakRecFormat.formatDuration(Date.now() - session.startedAt);
   }, 1000);
 }
 

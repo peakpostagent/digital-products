@@ -5,6 +5,8 @@
   "description": "Record your screen, tab or window straight to MP4 or WebM. No watermark, no time limit, no account. Crash-proof saving.",
   "permissions": [
     "desktopCapture",
+    "tabCapture",
+    "offscreen",
     "storage"
   ],
   "background": {

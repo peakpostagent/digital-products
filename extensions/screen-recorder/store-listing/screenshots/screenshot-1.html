@@ -50,8 +50,13 @@
   .box.on::after { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px;
     border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .start {
-    margin-top: 12px; background: #dc2626; border-radius: 8px; text-align: center;
+    margin-top: 2px; background: #dc2626; border-radius: 8px; text-align: center;
     padding: 11px; font-weight: 700; font-size: 14px; color: #fff;
+  }
+  .alt {
+    margin-top: 8px; background: #1b1e26; border: 1px solid #2a2e3a;
+    border-radius: 8px; text-align: center; padding: 10px;
+    font-weight: 600; font-size: 13px; color: #c7cbd6;
   }
   .p-foot { padding: 10px; text-align: center; color: #9aa0ae; font-size: 12px;
     border-top: 1px solid #2a2e3a; }
@@ -93,10 +98,11 @@
   <div class="popup">
     <div class="p-head"><b>PeakRec</b><span>No watermark. No time limit. No account.</span></div>
     <div class="p-body">
-      <div class="row"><span>Format</span><span class="select">MP4 — plays everywhere ▾</span></div>
+      <div class="start">Record this tab</div>
+      <div class="alt">Record screen or window…</div>
+      <div class="row" style="margin-top:10px"><span>Format</span><span class="select">MP4 — plays everywhere ▾</span></div>
       <div class="check"><span class="box on"></span><span>System / tab audio</span></div>
       <div class="check"><span class="box"></span><span>Microphone</span></div>
-      <div class="start">Start recording</div>
     </div>
     <div class="p-foot">My recordings</div>
   </div>

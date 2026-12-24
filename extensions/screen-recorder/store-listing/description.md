@@ -11,6 +11,10 @@ PeakRec is a free screen recorder with none of the catches that plague the categ
 
 ━━━━━━━━━━━━━━━━━━━━━━
 
+⚡ ONE CLICK, NO PAGE SWAP
+
+Click the icon, hit "Record this tab" — recording starts instantly on the page you're already on. No new tab opens, no picker, no setup screen. Need the whole screen or another window instead? "Record screen or window" is one click below it.
+
 🎬 RECORDS STRAIGHT TO MP4
 
 Most browser recorders hand you a WebM file that won't open in your video editor, won't upload where you need it, and needs a converter. PeakRec records directly to MP4 (H.264) — the format that plays everywhere — with zero conversion wait. The file is ready the instant you hit stop. Prefer smaller files? Switch to WebM with one click.
@@ -29,16 +33,15 @@ Every recording lands in a clean library page: play it, download it (named scree
 
 🔒 ACTUALLY PRIVATE
 
-PeakRec collects no data. No analytics, no tracking, no cloud, no account. The permission list is two items long — the screen picker and local settings storage. That's the whole footprint.
+PeakRec collects no data. No analytics, no tracking, no cloud, no account. The permissions are exactly what a recorder needs — capture the tab or screen you chose, and remember your settings locally. No access to any website, no network requests at all.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 
 HOW TO USE
 
 1. Click the PeakRec icon.
-2. Pick MP4 or WebM, toggle mic/system audio.
-3. Click "Start recording" and choose a screen, window, or tab.
-4. Click "Stop & save" (or Chrome's own Stop sharing bar). Your file is ready.
+2. Click "Record this tab" — recording starts right where you are. (Or "Record screen or window" to pick another source.)
+3. Click the icon again and hit "Stop & save". Your file is ready in the library.
 
 FREE — THE HONEST VERSION
 

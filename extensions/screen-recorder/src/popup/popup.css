@@ -131,3 +131,17 @@ footer a {
 }
 
 footer a:hover { color: var(--text); }
+
+/* v1.0 tab-first layout */
+button.secondary {
+  background: var(--panel, #1b1e26);
+  border: 1px solid #2a2e3a;
+  color: inherit;
+  margin-top: 8px;
+}
+button.secondary:hover { background: #232734; }
+.options {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #2a2e3a;
+}

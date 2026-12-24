@@ -56,6 +56,25 @@ Mic prompt now anchors inline in the recorder tab.
   `cws-fields.md` (full dashboard field sheet), `build-zip.ps1`.
 - Package: `peakrec-screen-recorder-v1.0.0.zip` (35.9 KB).
 
+## Session 5 — 2026-12-24 (done) — tab-first UX (user feedback from manual test)
+User: starting should not open a new page. Rebuilt start flow:
+- **"Record this tab"** (new primary): popup grabs a `chrome.tabCapture.getMediaStreamId`
+  (needs the popup's user gesture), background spins up an **offscreen document**
+  that records invisibly — the user never leaves their page. Badge REC + popup
+  timer/Stop; on stop the library opens on the file. Captured tab audio is played
+  back through AudioContext so the tab doesn't go silent while recording.
+- **"Record screen or window…"** (secondary): the picker flow in the recorder tab, as before.
+- Recording engine extracted to `src/lib/record-core.js`, shared by both hosts —
+  crash-proofing (1 s flush + keyframe interval) is identical in both modes.
+- Mic in tab mode: offscreen can't prompt, so `permission/permission.html` collects
+  the grant once; missing grant = record continues without mic.
+- Manifest permissions now: desktopCapture, tabCapture, offscreen, storage.
+- e2e: all previous paths pass through the shared core (regression net).
+  Tab mode is BLOCKED in the harness by design — `tabCapture` unlocks only after
+  a real toolbar click, which automation cannot perform → manual check #1.
+- Listing updated: hero screenshot popup mock, description (one-click section),
+  privacy policy + CWS justifications for the two new permissions. Zip 41.4 KB.
+
 ## Remaining
 5. **One manual check before submitting** (cannot be automated — Edge's picker
    ignores auto-accept flags): load `src/` unpacked, click Start, pick a screen,
