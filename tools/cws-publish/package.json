@@ -1,0 +1,13 @@
+{
+  "name": "cws-publish",
+  "version": "1.0.0",
+  "description": "Uploads, submits and checks Chrome Web Store items through Google's API.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^1.6.0"
+  }
+}

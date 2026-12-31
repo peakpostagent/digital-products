@@ -1,50 +1,50 @@
-# Chrome Web Store API — kill the sign-in problem for good (2026-12-31)
+# Chrome Web Store API setup
 
-Google expires the automation browser's session every few days and blocks new
-sign-ins there ("browser not secure"). That can't be patched. What CAN be done:
-the official **Chrome Web Store Publish API** uploads packages, submits for
-review, and checks item status with a stored token — no browser, no session,
-no sign-in, ever. The dashboard is then only needed for listing copy and
-graphics edits (rare), where a lingering signed-in window usually survives.
+Uploads, review submissions, status checks and stats go through Google's official
+API, using a service account (a robot login). That needs no browser sign-in.
 
-## Your one-time setup (~15 min, in your own normal browser)
+Updated 2026-12-31: replaces the earlier OAuth "Testing mode" plan. Google expires
+those logins after 7 days, so the sign-in problem would have come back.
 
-1. Go to https://console.cloud.google.com/ and sign in as
-   **hello@kindlingandhammer.com** (the CWS publisher account — must be this one).
-2. Create a project (name: `cws-publisher`).
-3. In "APIs & Services → Library", search **Chrome Web Store API** and click Enable.
-4. In "APIs & Services → OAuth consent screen": User type **External**, app name
-   `cws-publisher`, your email for the contact fields, Save. Under "Audience",
-   add **hello@kindlingandhammer.com** as a test user (stays in Testing mode —
-   fine for personal use; token refresh works indefinitely for test users on
-   desktop-app clients).
-5. In "APIs & Services → Credentials": Create Credentials → **OAuth client ID**
-   → Application type **Desktop app**, name `cws-cli`. Copy the **Client ID**
-   and **Client secret**.
-6. Add both to `C:\Users\colet\.env`:
-   ```
-   CWS_CLIENT_ID=<the client id>
-   CWS_CLIENT_SECRET=<the client secret>
-   ```
-7. Tell Claude "CWS API keys are in". Claude then runs the one-time token
-   script, which prints a Google URL — open it, approve with
-   hello@kindlingandhammer.com, and paste the code shown back into the
-   terminal prompt. The refresh token lands in `.env` as `CWS_REFRESH_TOKEN`
-   and never expires in normal use.
+## Your one-time setup (in your normal browser)
 
-## What Claude gets from it (tools/cws-publish/)
+Sign in as **hello@kindlingandhammer.com** throughout.
 
-- `node tools/cws-publish/publish.mjs upload <zip> <itemId>` — upload a new package
-- `node tools/cws-publish/publish.mjs submit <itemId>` — submit/publish the draft
-- `node tools/cws-publish/publish.mjs status <itemId>` — review state via API
+1. Turn on 2-Step Verification at https://myaccount.google.com/security if it is
+   off. Google requires it for publishing.
+2. Open https://console.cloud.google.com/projectcreate and create a project named
+   `cws-publisher`. Accept Google Cloud's terms if asked.
+3. Open https://console.cloud.google.com/apis/library/chromewebstore.googleapis.com,
+   check that `cws-publisher` is selected at the top, and click **Enable**.
+4. Open https://console.cloud.google.com/iam-admin/serviceaccounts and click
+   **Create service account**. Name it `cws-publisher`, click **Create and
+   continue**, skip the optional role steps, and click **Done**.
+5. Copy the service account's email address (it ends in `.iam.gserviceaccount.com`).
+   Open the Chrome Web Store Developer Dashboard, go to **Account**, and add that
+   email as the service account. A publisher can have only one.
+6. Back in Google Cloud, click the service account, then **Keys > Add key > Create
+   new key > JSON > Create**. A file downloads.
+7. Move that file to `C:\Users\colet\.secrets\` and rename it to
+   `cws-service-account.json`.
 
-Every version bump across all 21 items becomes a 10-second API call instead of
-a dashboard sitting. New-item creation, listing text, and graphics still need
-the dashboard (the API can't set those) — roughly one sitting per new launch
-instead of one per update.
+Treat the key file like a password: never paste it in chat, email it, or put it in
+this project folder.
 
-## Item IDs (for reference)
+**If step 6 says key creation is disabled:** Google blocks keys by default on some
+newer Workspace accounts. Stop there and tell Claude, rather than changing the policy.
 
-PeakRec `cionlkdpmnjnmeahieoeiohcepilninb` · ReelGrab `nhhemcicjnjcmifiojfmbhiaonnmjfnd`
-· Security Headers `oahaipcejmlamohcchffgpcnfbidaklj` · CSS Variables Inspector
-`imgnnkjbloefaenecpfhhalpinmmoemg` — full list via `cws_pull_items`.
+## Commands
+
+- `node tools/cws-publish/publish.mjs status` shows review state for every item in `items.json`
+- `node tools/cws-publish/publish.mjs stats` shows the last 7 days of users, installs and impressions, plus rating
+- `node tools/cws-publish/publish.mjs upload <item> <zip>` uploads a new version as a draft
+- `node tools/cws-publish/publish.mjs submit <item>` sends the draft to review; it goes live once approved
+
+`<item>` is a short name from `tools/cws-publish/items.json` or a 32-letter ID.
+Only six items are listed so far; add the rest from the next `cws_pull_items` run.
+
+## Still needs the dashboard
+
+- Creating a new extension
+- Listing text, screenshots and privacy answers (Google's API docs do not mention them)
+- Reading why something was rejected (the API only says `REJECTED`)
