@@ -72,6 +72,48 @@ export async function getAccessToken(key) {
   return (await request('https://oauth2.googleapis.com/token', { method: 'POST', body })).access_token;
 }
 
+// OAuth path: the org blocks service-account keys, so an Internal OAuth app
+// (refresh tokens never expire for Internal apps) is the standing login.
+async function getOauthToken() {
+  const body = new URLSearchParams({
+    client_id: setting('CWS_CLIENT_ID'),
+    client_secret: setting('CWS_CLIENT_SECRET'),
+    refresh_token: setting('CWS_REFRESH_TOKEN'),
+    grant_type: 'refresh_token'
+  });
+  return (await request('https://oauth2.googleapis.com/token', { method: 'POST', body })).access_token;
+}
+
+// One-time: run the loopback consent flow and store the refresh token in .env.
+async function getToken() {
+  const { createServer } = await import('node:http');
+  const { appendFileSync } = await import('node:fs');
+  const id = setting('CWS_CLIENT_ID');
+  if (!id) throw new Error('CWS_CLIENT_ID missing from .env — follow docs/cws-api-setup.md first.');
+  const redirect = 'http://localhost:8765';
+  const url = 'https://accounts.google.com/o/oauth2/v2/auth?response_type=code'
+    + '&scope=' + encodeURIComponent(SCOPE)
+    + '&client_id=' + encodeURIComponent(id)
+    + '&redirect_uri=' + encodeURIComponent(redirect)
+    + '&access_type=offline&prompt=consent';
+  console.log('\nOpen this URL in a browser signed in as hello@kindlingandhammer.com:\n\n' + url + '\n\nWaiting for the approval redirect on ' + redirect + ' ...');
+  const code = await new Promise((resolve) => {
+    const srv = createServer((req, res) => {
+      const c = new URL(req.url, redirect).searchParams.get('code');
+      res.end(c ? 'Done - you can close this tab.' : 'No code in request.');
+      if (c) { srv.close(); resolve(c); }
+    }).listen(8765);
+  });
+  const body = new URLSearchParams({
+    code, client_id: id, client_secret: setting('CWS_CLIENT_SECRET'),
+    redirect_uri: redirect, grant_type: 'authorization_code'
+  });
+  const tok = await request('https://oauth2.googleapis.com/token', { method: 'POST', body });
+  if (!tok.refresh_token) throw new Error('Google returned no refresh token: ' + JSON.stringify(tok).slice(0, 200));
+  appendFileSync(ENV_PATH, `CWS_REFRESH_TOKEN=${tok.refresh_token}\n`);
+  console.log('CWS_REFRESH_TOKEN written to .env — API publishing is live.');
+}
+
 export function createClient({ token, publisherId, pollMs = 3000, maxPolls = 20 }) {
   const headers = { Authorization: `Bearer ${token}` };
   const path = (id) => `publishers/${publisherId}/items/${id}`;
@@ -125,6 +167,7 @@ function loadKey() {
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
+  if (command === 'get-token') return getToken();
   const valid = { status: true, stats: true, upload: args.length === 2, submit: args.length === 1 };
   if (!Object.hasOwn(valid, command ?? '') || !valid[command]) throw new Error(USAGE);
 
@@ -133,7 +176,8 @@ async function main() {
   const ids = names.map(resolveItem);
   const zip = command === 'upload' ? readFileSync(args[1]) : null;
 
-  const token = await getAccessToken(loadKey());
+  // Prefer the OAuth refresh token; fall back to a service-account key file.
+  const token = setting('CWS_REFRESH_TOKEN') ? await getOauthToken() : await getAccessToken(loadKey());
   const client = createClient({ token, publisherId: setting('CWS_PUBLISHER_ID') || DEFAULT_PUBLISHER_ID });
 
   // One failing item must not hide the results of the others.

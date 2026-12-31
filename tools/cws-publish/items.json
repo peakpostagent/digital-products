@@ -4,5 +4,20 @@
   "security-headers": "oahaipcejmlamohcchffgpcnfbidaklj",
   "css-variables-inspector": "imgnnkjbloefaenecpfhhalpinmmoemg",
   "chat-archive": "dneekeiogacdonichcpmlhngfgbafgon",
-  "usage-meter": "pijolpllogbbdopoehgkkneaobbdamcf"
+  "usage-meter": "pijolpllogbbdopoehgkkneaobbdamcf",
+  "pay-decoder": "oombkeicdpleambnleodfekfiemajpob",
+  "regex-tester": "cjnmgfggjdcbldpdfalmgnmcfhnbogad",
+  "console-catcher": "bjifpjlkkdegalkhgemokmbkejledpii",
+  "meeting-cost-calculator": "cgemjcphcjokaembbafnjhfbhlpjpajh",
+  "job-match-score": "flpjjdlmjjnjdbchnmgpbnldbomappbd",
+  "z-index-inspector": "mimddhdmgliejjepgkihhlbaiagaoabe",
+  "devtools-decoder": "oagepnnpifdoohchphbocglojkjffogj",
+  "shadow-dom-debugger": "ejpfoolncnijodanlakenghpnnfofgke",
+  "api-rate-limiter": "npjghpjimbkblinkgihnnlccgchlkoie",
+  "localstorage-manager": "lfmkjnapdmhmhojajnbbpaiijekbcpjn",
+  "color-contrast-checker": "gklbmbfaobkioknfhcokbcdhknpeeoke",
+  "service-worker-inspector": "lchohfomlhafapiphjaflciliinebdjb",
+  "review-clock": "kgjmameffcbhgkfbeepmhgfniiblfojk",
+  "snippet-vault": "handepgdeljhhfmghdkciakopjmikoek",
+  "dotenv-preview": "apmiodlfmhgmnheoinfjdhgpglokkgda"
 }
