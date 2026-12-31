@@ -34,7 +34,7 @@ fully neutral. Mature items show only to signed-in adult accounts.)
 - Icon 128: `src/icons/icon128.png` (done — neutral teal ring)
 - Screenshots 1280x800 (plan): 1 hero library grid (neutral nature/lecture
   thumbs), 2 save-button-on-video mock, 3 privacy (blur + PIN + panic),
-  4 settings toggles. NO adult imagery or site names beyond x.com UI chrome.
+  4 settings toggles. NO adult imagery or site names beyond x.com UI chrome. NO badge/text with "free", "#1", "new", "premium", "recommended" in ANY image (Red Nickel rule — PeakRec was rejected for this 2026-12-25).
 - Promo 440x280 + marquee 1400x560: same rules.
 
 ### URLs
