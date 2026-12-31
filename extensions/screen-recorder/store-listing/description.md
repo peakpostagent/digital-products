@@ -1,24 +1,24 @@
 # PeakRec Screen Recorder — detailed description (paste below this line)
 
-A screen recorder that's actually free: no watermark, no time limit, no video cap, no account.
+A screen recorder with no watermark, no time limit, no video cap and no account — at no charge.
 
 One click records the tab you're on — no new page, no setup — straight to an MP4 that plays everywhere.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 
-✅ THE FREE IS REAL
+✅ NO FINE PRINT
 
 Not a trial. Not a teaser tier:
 
-🚫 NO WATERMARK — your recording is yours, clean.
-⏱ NO TIME LIMIT — record 2 minutes or 2 hours.
-📼 NO VIDEO CAP — keep as many recordings as you like.
-👤 NO ACCOUNT — no sign-up, no email, nothing to log into.
-☁️ NO UPLOAD — your videos never leave your computer.
+🚫 No watermark — your recording is yours, clean.
+⏱ No time limit — record 2 minutes or 2 hours.
+📼 No video cap — keep as many recordings as you like.
+👤 No account — no sign-up, no email, nothing to log into.
+☁️ No upload — your videos never leave your computer.
 
-Other "free" screen recorders cut you off at 5 or 30 minutes, stop you after 10 or 25 videos, stamp a watermark on your work, or lock MP4 export behind a subscription. PeakRec does none of these. Recording on your computer has no watermark, no time limit and no video cap.
+Many screen recorders cut you off at 5 or 30 minutes, stop you after 10 or 25 videos, stamp a watermark on your work, or lock MP4 export behind a subscription. PeakRec does none of these. Recording on your computer has no watermark, no time limit and no video cap.
 
-💡 HOW CAN IT BE FREE?
+💡 HOW IS THERE NO CATCH?
 
 Recording runs entirely on your computer, so it costs us nothing to run. Optional online extras (like instant share links) may be offered as paid add-ons — they would only ever add to what's here.
 

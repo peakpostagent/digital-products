@@ -19,12 +19,12 @@ unpacked, then:
 
 ### Item name (max 45 chars — 44 used; matches manifest `name`)
 ```
-PeakRec — Free Screen Recorder, No Watermark
+PeakRec — Screen Recorder, No Watermark
 ```
 
 ### Summary (max 132 chars — 121 used; same as manifest `description`)
 ```
-Actually free: no watermark, no time limit, no video cap, no account. Records your screen, tab or window straight to MP4.
+Screen recorder with no watermark, no time limit and no video cap. No account. Records your screen, tab or window straight to MP4.
 ```
 
 ### Detailed description
@@ -46,7 +46,7 @@ English (United States)
 Upload: `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\src\icons\icon128.png`
 
 ### Screenshots (1280x800) — upload all 5, in this order
-1. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-1.png` (hero: actually free)
+1. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-1.png` (hero: keep every minute)
 2. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-5.png` (comparison table: the deal at a glance)
 3. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-2.png` (crash-proof library)
 4. `C:\Users\colet\Documents\Digital Product\Wokring Ideas\extensions\screen-recorder\store-listing\screenshots\screenshot-3.png` (format choice)
@@ -166,4 +166,10 @@ answers in the same submission that adds the network capability.
 
 ## Submission record
 
-- (pending) — slot already free (Pay Decoder unpublished 2026-12-23).
+- 2026-12-24: v1.0.0 submitted (auto-publish on).
+- 2026-12-25: REJECTED — "Red Nickel" / Content Policies. Graphics used badge text
+  with banned keywords ("100% free" badges, "Free" cells). RULE: no 'free', '#1',
+  'new', 'premium', 'recommended' as badge/text in ANY store image; scrub every
+  future listing's artwork before submission. Metadata softened too (name/summary).
+- 2026-12-31: v1.0.1 resubmitted (neutral name, scrubbed artwork + description,
+  auto-publish on). Status: Pending review.
