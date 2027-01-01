@@ -49,7 +49,22 @@ $outZip = Join-Path $PSScriptRoot "security-headers-firefox-v$Version.zip"
 if (Test-Path $outZip) { Remove-Item $outZip -Force }
 
 # Zip the staged files so manifest.json sits at the archive root.
-Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $outZip
+# Compress-Archive writes backslash entry names, which AMO rejects
+# ("Invalid file name in archive"), so zip with Python (forward slashes).
+$pyCode = @'
+import sys, zipfile
+from pathlib import Path
+stage, out = Path(sys.argv[1]), sys.argv[2]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    for f in sorted(stage.rglob("*")):
+        if f.is_file():
+            z.write(f, f.relative_to(stage).as_posix())
+'@
+$pyFile = Join-Path $env:TEMP ("ff-zip-" + [guid]::NewGuid().ToString("N") + ".py")
+$pyCode | Out-File $pyFile -Encoding ascii
+python $pyFile $stage $outZip
+Remove-Item $pyFile -Force
+if (-not (Test-Path $outZip)) { throw "zip build failed" }
 
 Remove-Item $stage -Recurse -Force
 Write-Host "Built $outZip (version $Version)"
