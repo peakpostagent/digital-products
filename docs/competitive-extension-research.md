@@ -198,6 +198,19 @@
 
 ## Honorable Mentions (Worth Considering Later)
 
+### 0. TV Show Progress Tracker (user idea, 2027-01-01 — parked, not scheduled)
+- Tracks which episode AND minute you're on, per show, across free streaming
+  sites (Project Free TV etc.) where nothing remembers your place
+- Works like VaultLink's content script: detect the `<video>` element, read
+  `currentTime` on pause/unload, parse show/episode from title/URL, store
+  locally; library page lists shows with "resume where you left off" links
+- Same audience overlap as VaultLink (grey-area streaming users, privacy-first,
+  local-only) — could even ship as a VaultLink Pro feature instead of a
+  standalone extension
+- Marketing must stay generic ("never lose your place in a series") — no site
+  names in the listing; same listing rules as VaultLink
+- Build estimate: 3-4 days reusing VaultLink's content-script + library pattern
+
 ### 6. HTML Validator
 - Existing options rated 3.4-4.4 stars with ~2,000-5,000 users
 - Could validate against W3C standards with clear error highlighting
