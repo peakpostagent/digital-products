@@ -14,6 +14,9 @@ chrome.runtime.onInstalled.addListener(function () {
       id: 'vl-save-video', title: 'Save video to VaultLink', contexts: ['video']
     });
     chrome.contextMenus.create({
+      id: 'vl-save-image', title: 'Save image to VaultLink', contexts: ['image']
+    });
+    chrome.contextMenus.create({
       id: 'vl-save-link', title: 'Save link to VaultLink', contexts: ['link']
     });
     chrome.contextMenus.create({
@@ -40,7 +43,8 @@ function saveItem(data) {
       folderId: null,
       tags: [],
       addedAt: Date.now(),
-      thumb: data.thumb || null
+      thumb: data.thumb || null,
+      kind: data.kind || 'link'
     };
     return VaultDB.addItem(item).then(function () { return { saved: true, item: item }; });
   });
@@ -57,12 +61,13 @@ function flashBadge(tabId, text, color) {
 }
 
 chrome.contextMenus.onClicked.addListener(function (info, tab) {
-  var url = info.srcUrl && info.menuItemId === 'vl-save-video' ? info.pageUrl
-    : info.menuItemId === 'vl-save-link' ? info.linkUrl
-    : info.pageUrl;
-  // For a right-clicked video we save the PAGE url (that is what you reopen),
-  // and remember the direct src as a note-level hint only if it's http(s).
-  saveItem({ url: url, title: tab && tab.title }).then(function (res) {
+  var url = info.menuItemId === 'vl-save-link' ? info.linkUrl : info.pageUrl;
+  var kind = info.menuItemId === 'vl-save-video' ? 'video'
+    : info.menuItemId === 'vl-save-image' ? 'image'
+    : 'link';
+  // For a right-clicked video/image we save the PAGE url — that is what you
+  // reopen later; the media src alone usually expires or loses context.
+  saveItem({ url: url, title: tab && tab.title, kind: kind }).then(function (res) {
     flashBadge(tab && tab.id, res.saved ? '✓' : '•', res.saved ? '#14b8a6' : '#64748b');
   });
 });

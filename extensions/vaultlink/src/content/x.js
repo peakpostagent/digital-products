@@ -54,8 +54,8 @@
     pip: 'Picture in picture'
   };
 
-  function tweetUrlFor(video) {
-    var article = video.closest('article');
+  function tweetUrlFor(el) {
+    var article = el.closest('article');
     if (!article) return location.href;
     var links = article.querySelectorAll('a[href*="/status/"]');
     for (var i = 0; i < links.length; i++) {
@@ -65,22 +65,22 @@
     return location.href;
   }
 
-  function tweetTitleFor(video) {
+  function tweetTitleFor(el) {
     try {
-      var article = video.closest('article');
+      var article = el.closest('article');
       var textEl = article && article.querySelector('[data-testid="tweetText"]');
       var text = textEl ? textEl.innerText.replace(/\s+/g, ' ').trim() : '';
       return text.slice(0, 140) || document.title;
     } catch (e) { return document.title; }
   }
 
-  // Downscale the poster to a ~320px JPEG data URL so the library renders
-  // offline without hot-linking. Falls back to null on any failure.
-  function captureThumb(video) {
-    var poster = video.poster || '';
-    if (!poster) return Promise.resolve(null);
-    return fetch(poster).then(function (res) {
-      if (!res.ok) throw new Error('poster fetch failed');
+  // Downscale an image URL (video poster or tweet photo) to a ~320px JPEG
+  // data URL so the library renders offline without hot-linking. Falls back
+  // to null on any failure.
+  function captureThumb(srcUrl) {
+    if (!srcUrl) return Promise.resolve(null);
+    return fetch(srcUrl).then(function (res) {
+      if (!res.ok) throw new Error('thumb fetch failed');
       return res.blob();
     }).then(function (blob) {
       return createImageBitmap(blob);
@@ -100,15 +100,16 @@
     }).catch(function () { return null; });
   }
 
-  function onSaveClick(video, btn) {
+  function onSaveClick(el, btn, kind, thumbUrl) {
     btn.classList.add('vl-busy');
-    captureThumb(video).then(function (thumb) {
+    captureThumb(thumbUrl).then(function (thumb) {
       chrome.runtime.sendMessage({
         action: 'vl-save',
         item: {
-          url: tweetUrlFor(video),
-          title: tweetTitleFor(video),
-          thumb: thumb
+          url: tweetUrlFor(el),
+          title: tweetTitleFor(el),
+          thumb: thumb,
+          kind: kind
         }
       }, function (res) {
         btn.classList.remove('vl-busy');
@@ -139,7 +140,7 @@
       save.textContent = '●';
       save.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
-        onSaveClick(video, save);
+        onSaveClick(video, save, 'video', video.poster || '');
       });
       wrap.appendChild(save);
 
@@ -162,6 +163,33 @@
         wrap.appendChild(pip);
       }
 
+      host.appendChild(wrap);
+    } catch (e) { /* fail silent */ }
+  }
+
+  // Save button on tweet photos. Only images inside X's tweetPhoto container
+  // count, so avatars, emoji, and link-card art never get a button.
+  function addImageButtons(img) {
+    try {
+      if (img.dataset.vlDone) return;
+      img.dataset.vlDone = '1';
+      var host = img.closest('[data-testid="tweetPhoto"]') || img.parentElement;
+      if (!host || host.querySelector('.vl-btns')) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+
+      var wrap = document.createElement('div');
+      wrap.className = 'vl-btns';
+
+      var save = document.createElement('button');
+      save.className = 'vl-btn vl-save';
+      save.type = 'button';
+      save.title = STR.save;
+      save.textContent = '●';
+      save.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        onSaveClick(img, save, 'image', img.currentSrc || img.src || '');
+      });
+      wrap.appendChild(save);
       host.appendChild(wrap);
     } catch (e) { /* fail silent */ }
   }
@@ -252,6 +280,7 @@
         addButtons(v);
         applyViewingPrefs(v);
       });
+      document.querySelectorAll('[data-testid="tweetPhoto"] img').forEach(addImageButtons);
       revealTick();
     } catch (e) { /* fail silent */ }
   }
