@@ -93,3 +93,5 @@ Free of charge · Public · All regions
   clean, renders fresh, and all 7 listing-side images downloaded and eyeballed after
   upload. Pay Decoder draft archived the same sitting to free the slot. Mature flag ON,
   data collection NONE, 3 certifications, privacy policy URL live (HTTP 200).
+
+2027-01-01 (later): v1.0.0 in the review queue has a CRITICAL bug — #lock-screen CSS (display:flex) overrides the hidden attribute, so the lock overlay permanently covers the library. Fixed in v1.0.4 (global [hidden] guard + storage-hang hardening + wipeAll reset). CWS API refuses uploads while in review (NOT_UPDATEABLE). ACTION WHEN REVIEW COMPLETES: immediately `node tools/cws-publish/publish.mjs upload vaultlink extensions/vaultlink/vaultlink-v1.0.4.zip` then `submit vaultlink`. Zero users, so a briefly-live broken v1.0.0 harms nobody.
