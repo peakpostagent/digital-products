@@ -17,12 +17,13 @@
              placeholder="Enter PIN" aria-label="Enter PIN">
       <p id="lock-msg" class="dim"></p>
       <button id="unlock-btn" class="primary">Unlock</button>
+      <p id="lock-version" class="dim small-print"></p>
     </div>
   </div>
 
   <div id="app" hidden>
     <aside>
-      <div class="brand"><span class="dot"></span> VaultLink</div>
+      <div class="brand"><span class="dot"></span> VaultLink <span id="app-version" class="dim small-print"></span></div>
       <nav id="folder-nav">
         <button class="nav-item active" data-folder="">All saved</button>
       </nav>

@@ -376,4 +376,9 @@ $('remove-pin').addEventListener('click', async () => {
 });
 
 // ---------- boot ----------
+try {
+  const v = 'v' + chrome.runtime.getManifest().version;
+  $('lock-version').textContent = v;
+  $('app-version').textContent = v;
+} catch (e) { /* cosmetic only */ }
 checkLock();
