@@ -7,12 +7,31 @@ var revealToggle = document.getElementById('reveal-toggle');
 var revealConfirm = document.getElementById('reveal-confirm');
 var lockState = document.getElementById('lock-state');
 
-// ---- lock status ----
-chrome.storage.local.get('vlPin', function (r) {
-  if (!r.vlPin) { lockState.textContent = ''; return; }
+// ---- lock status: a live toggle, not just an icon ----
+function refreshLockState() {
+  chrome.storage.local.get('vlPin', function (r) {
+    if (!r.vlPin) { lockState.hidden = true; return; }
+    lockState.hidden = false;
+    chrome.storage.session.get('vlUnlocked', function (s) {
+      var unlocked = !!(s && s.vlUnlocked);
+      lockState.textContent = unlocked ? '🔓' : '🔒';
+      lockState.title = unlocked
+        ? 'Unlocked — click to lock the library now'
+        : 'Locked — click to open the library and unlock';
+    });
+  });
+}
+refreshLockState();
+
+lockState.addEventListener('click', function () {
   chrome.storage.session.get('vlUnlocked', function (s) {
-    lockState.textContent = s.vlUnlocked ? '🔓' : '🔒';
-    lockState.title = s.vlUnlocked ? 'Library unlocked' : 'Library locked';
+    if (s && s.vlUnlocked) {
+      // Instant lock from anywhere.
+      chrome.storage.session.remove('vlUnlocked', function () { refreshLockState(); });
+    } else {
+      // Unlocking needs the PIN — that lives on the library's lock screen.
+      chrome.tabs.create({ url: chrome.runtime.getURL('library/library.html') });
+    }
   });
 });
 
@@ -47,9 +66,24 @@ document.getElementById('reveal-no').addEventListener('click', function () {
 function collectPageInfo() {
   var og = document.querySelector('meta[property="og:image"]');
   var video = document.querySelector('video');
+  // Best thumbnail: grab the frame that is on screen right now, in the
+  // page's own context (no cross-origin fetch involved). Falls back to the
+  // poster/og:image URL if the canvas is tainted or the video isn't ready.
+  var frame = null;
+  if (video && video.readyState >= 2 && video.videoWidth) {
+    try {
+      var w = Math.min(320, video.videoWidth);
+      var h = Math.round(video.videoHeight * (w / video.videoWidth));
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(video, 0, 0, w, h);
+      frame = c.toDataURL('image/jpeg', 0.8);
+    } catch (e) { frame = null; }
+  }
   return {
     url: location.href,
     title: document.title,
+    frame: frame,
     poster: (video && video.poster) || (og && og.content) || null
   };
 }
@@ -90,6 +124,8 @@ function finishSave(info) {
     });
   };
 
+  // A frame captured on the page is already a data URL — use it directly.
+  if (info.frame) { finish(info.frame); return; }
   if (!info.poster) { finish(null); return; }
   // Downscale the poster in the popup context (extension page: no CORS
   // issue for permissive hosts; any failure just means no thumbnail).

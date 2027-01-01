@@ -417,7 +417,7 @@ $('set-pin').addEventListener('click', async () => {
   $('new-pin').value = '';
   $('pin-not-set').hidden = true;
   $('pin-set').hidden = false;
-  $('settings-msg').textContent = 'PIN set. The library now locks on open.';
+  $('settings-msg').textContent = 'PIN set. The library now locks on open. Remember it — losing the PIN means resetting, and a reset erases everything saved.';
 });
 
 $('remove-pin').addEventListener('click', async () => {

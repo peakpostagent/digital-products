@@ -66,3 +66,6 @@ button.ghost {
 
 footer { margin-top: 14px; text-align: center; }
 footer a { color: var(--teal); text-decoration: none; font-weight: 600; }
+
+/* lock toggle in the header */
+#lock-state { cursor: pointer; margin-left: auto; font-size: 16px; user-select: none; }
