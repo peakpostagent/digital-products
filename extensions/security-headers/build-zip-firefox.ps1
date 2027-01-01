@@ -40,6 +40,10 @@ $manifest | Add-Member -NotePropertyName "browser_specific_settings" -NoteProper
     gecko = [pscustomobject]@{
         id                 = "security-headers@peakpost.dev"
         strict_min_version = "121.0"
+        # Required on all new AMO submissions; this extension collects nothing.
+        data_collection_permissions = [pscustomobject]@{
+            required = @("none")
+        }
     }
 }) -Force
 
