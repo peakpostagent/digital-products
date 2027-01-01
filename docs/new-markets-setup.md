@@ -8,7 +8,7 @@ Goal: distribute existing Chromium extensions beyond CWS. Brave needs nothing
 | Market | Account | Tooling | First submission |
 |---|---|---|---|
 | Edge Add-ons | user enrolling at partner.microsoft.com (Individual, Canada) | Publish API exists — wire up after enrollment | Security Headers v1.4.0 — the CWS zip works unchanged |
-| Firefox AMO | user registering at addons.mozilla.org | `tools/amo-publish/publish.mjs` READY (JWT auth, upload/create/version/status) | `extensions/security-headers/security-headers-firefox-v1.4.0.zip` BUILT + validated locally |
+| Firefox AMO | LIVE — "Patton Holdings" account working | `tools/amo-publish/publish.mjs` READY (JWT auth, upload/create/version/status); still needs AMO_JWT_ISSUER/SECRET in .env for API updates | Security Headers v1.4.0 SUBMITTED 2027-01-01 (user drove dashboard; awaiting review). Zip fixes that review forced: forward-slash entry names (Compress-Archive backslashes rejected) + gecko `data_collection_permissions: {required:["none"]}` — both baked into build-zip-firefox.ps1. Listing: Privacy & Security + Web Development, All Rights Reserved, support = GitHub issues, no support email, inline privacy policy, reviewer notes re extensionpay.com + event-page port. |
 
 User chose to do both signups in their own browser (avoid automation-fingerprint
 flags — Microsoft blocked MSA creation from the automation browser AND their
