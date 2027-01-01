@@ -128,8 +128,22 @@ async function collectPageInfo() {
   var og = document.querySelector('meta[property="og:image"]');
   var posterUrl = (vids[0] && vids[0].poster) || (og && og.content) || null;
 
+  // Feed pages (TikTok For You, endless scrollers) keep one generic URL for
+  // every video — useless to reopen and a false "duplicate" on every save.
+  // Walk up from the chosen video to find the post's own permalink.
+  var pageUrl = location.href;
+  if (vids[0] && !/\/(video|photo|status|watch|shorts|reel)[s]?[/?]/.test(location.pathname + '/')) {
+    var node = vids[0];
+    for (var up = 0; node && up < 7; up++) {
+      var a = node.querySelector &&
+        node.querySelector('a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"]');
+      if (a && a.href) { pageUrl = a.href; break; }
+      node = node.parentElement;
+    }
+  }
+
   var info = {
-    url: location.href,
+    url: pageUrl,
     title: document.title,
     frame: frame,
     poster: posterUrl
