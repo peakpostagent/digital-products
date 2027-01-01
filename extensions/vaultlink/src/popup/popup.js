@@ -67,6 +67,29 @@ async function collectPageInfo() {
   // Video sites scatter many <video> elements around one page (hover
   // previews are videos too). Score them and capture from the best one:
   // the big player that actually has data, ideally the one playing.
+
+  // Reddit (and other web-component sites) put the <video> inside open
+  // shadow roots, where document.querySelectorAll never looks.
+  function allVideos() {
+    var out = [];
+    function walk(root) {
+      root.querySelectorAll('video').forEach(function (v) { out.push(v); });
+      root.querySelectorAll('*').forEach(function (el) {
+        if (el.shadowRoot) walk(el.shadowRoot);
+      });
+    }
+    walk(document);
+    return out;
+  }
+
+  // Step out of shadow roots too while walking up from a video.
+  function climb(node) {
+    if (!node) return null;
+    if (node.parentElement) return node.parentElement;
+    var root = node.getRootNode && node.getRootNode();
+    return (root && root.host) || null;
+  }
+
   function grab(video) {
     try {
       if (!video || video.readyState < 2 || !video.videoWidth) return null;
@@ -84,6 +107,11 @@ async function collectPageInfo() {
   // the playhead back exactly where it was.
   function captureSmart(video) {
     var shot0 = grab(video);
+    // Ready but uncapturable = tainted canvas (cross-origin src, e.g.
+    // Reddit's CDN). Seeking can't fix that — skip straight to the poster.
+    if (!shot0 && video.readyState >= 2 && video.videoWidth) {
+      return Promise.resolve(null);
+    }
     var t0 = video.currentTime;
     var d = video.duration;
     if (t0 >= 5 || !isFinite(d) || d <= 20) return Promise.resolve(shot0);
@@ -108,7 +136,7 @@ async function collectPageInfo() {
     });
   }
 
-  var vids = Array.prototype.slice.call(document.querySelectorAll('video'));
+  var vids = allVideos();
   vids.sort(function (a, b) {
     function score(v) {
       var s = (v.videoWidth || 0) * (v.videoHeight || 0);
@@ -128,23 +156,35 @@ async function collectPageInfo() {
   var og = document.querySelector('meta[property="og:image"]');
   var posterUrl = (vids[0] && vids[0].poster) || (og && og.content) || null;
 
-  // Feed pages (TikTok For You, endless scrollers) keep one generic URL for
-  // every video — useless to reopen and a false "duplicate" on every save.
-  // Walk up from the chosen video to find the post's own permalink.
+  // Feed pages (TikTok For You, Reddit front page, endless scrollers) keep
+  // one generic URL for every video — useless to reopen and a false
+  // "duplicate" on every save. Walk up from the chosen video (crossing
+  // shadow roots: TikTok needs ~9 hops, Reddit crosses its player's root)
+  // to find the post's own permalink.
   var pageUrl = location.href;
-  if (vids[0] && !/\/(video|photo|status|watch|shorts|reel)[s]?[/?]/.test(location.pathname + '/')) {
+  var pageTitle = document.title;
+  if (vids[0] && !/\/(video|photo|status|watch|shorts|reel|comments)s?[/?]/.test(location.pathname + '/')) {
     var node = vids[0];
-    for (var up = 0; node && up < 7; up++) {
-      var a = node.querySelector &&
-        node.querySelector('a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"]');
+    for (var up = 0; node && up < 20; up++) {
+      // Reddit posts carry their link and title as attributes.
+      if (node.getAttribute) {
+        var pl = node.getAttribute('permalink');
+        if (pl) {
+          try { pageUrl = new URL(pl, location.origin).href; } catch (e) { /* keep */ }
+          pageTitle = node.getAttribute('post-title') || pageTitle;
+          break;
+        }
+      }
+      var a = node.querySelector && node.querySelector(
+        'a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"], a[href*="/comments/"]');
       if (a && a.href) { pageUrl = a.href; break; }
-      node = node.parentElement;
+      node = climb(node);
     }
   }
 
   var info = {
     url: pageUrl,
-    title: document.title,
+    title: pageTitle,
     frame: frame,
     poster: posterUrl
   };
