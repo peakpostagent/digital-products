@@ -173,3 +173,5 @@ answers in the same submission that adds the network capability.
   future listing's artwork before submission. Metadata softened too (name/summary).
 - 2026-12-31: v1.0.1 resubmitted (neutral name, scrubbed artwork + description,
   auto-publish on). Status: Pending review.
+
+- 2027-01-01: v1.0.1 REJECTED again (Red Nickel, "media has 100% free badge"). Root cause found: the Dec 31 screenshot re-upload silently no-opped because the gallery was full — slots 1/2/4/5 still held the OLD v1.0.0 set. COOLING OFF per user. Before any resubmit: delete all 5 screenshots, upload the clean set, run tools/cws-publish/preflight.mjs and its listing-side checks.

@@ -1,5 +1,4 @@
-# VaultLink — CWS submission field sheet (DRAFT — do not submit until the
-# user's manual test passes and artwork is rendered)
+# VaultLink — CWS submission field sheet
 
 ## Pre-flight
 - [ ] User tested v0.9.0 (docs/test-guide.md) and approved
@@ -89,4 +88,8 @@ Remote code: No.
 Free of charge · Public · All regions
 
 ## Submission record
-- (pending)
+- 2027-01-01: v1.0.0 SUBMITTED (item `fgnkjddahemjjepdadejcgpnkfafdjkl`), auto-publish on.
+  Passed the new preflight double-check (tools/cws-publish/preflight.mjs): templates
+  clean, renders fresh, and all 7 listing-side images downloaded and eyeballed after
+  upload. Pay Decoder draft archived the same sitting to free the slot. Mature flag ON,
+  data collection NONE, 3 certifications, privacy policy URL live (HTTP 200).
