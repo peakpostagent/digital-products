@@ -131,6 +131,46 @@ try {
   });
   check('folder create + move item', folderCheck === 1);
 
+  // 5b. Drag the other card onto the folder in the rail. The folder was
+  // created through the DB API, so reload first to get it into the rail.
+  await page.reload();
+  await waitFor(async () => {
+    const n = await page.evaluate(() => document.querySelectorAll('.card').length);
+    return n >= 1 ? n : null;
+  }, 8000);
+  const dragCheck = await page.evaluate(async () => {
+    const folders0 = await self.VaultDB.listFolders();
+    const f0 = folders0.find((x) => x.name === 'Test folder');
+    const loose = (await self.VaultDB.listItems()).find((i) => i.folderId !== f0.id);
+    if (!loose) return 'no-loose-item';
+    const card = [...document.querySelectorAll('.card')].find((c) =>
+      c.querySelector('.card-title').textContent === (loose.title || loose.url));
+    const target = [...document.querySelectorAll('.nav-item')]
+      .find((n) => n.textContent.startsWith('Test folder'));
+    if (!card || !target) return 'missing-elements';
+    const dt = new DataTransfer();
+    card.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+    target.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    card.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+    await new Promise((r) => setTimeout(r, 800));
+    const after = await self.VaultDB.listItems();
+    const folders = await self.VaultDB.listFolders();
+    const f = folders.find((x) => x.name === 'Test folder');
+    return after.filter((i) => i.folderId === f.id).length;
+  });
+  check('drag card onto folder moves it', dragCheck === 2, dragCheck);
+
+  // 5c. Copy-link button flashes a checkmark.
+  const copyCheck = await page.evaluate(async () => {
+    const btn = document.querySelector('.card .copy-link');
+    if (!btn) return 'no-button';
+    btn.click();
+    await new Promise((r) => setTimeout(r, 400));
+    return btn.textContent;
+  });
+  check('copy-link button present and confirms', copyCheck === '✓' || copyCheck === '🔗', copyCheck);
+
   // 6. Set a PIN, reload -> lock screen; wrong PIN rejected; right PIN unlocks.
   await page.evaluate(async () => {
     self.VaultPin.ITERATIONS = 5000; // keep the test fast

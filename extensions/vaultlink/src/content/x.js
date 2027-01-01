@@ -51,10 +51,17 @@
     save: 'Save to library',
     saved: 'Saved',
     already: 'Already in library',
+    saveAll: 'Save all media in this post',
     pip: 'Picture in picture'
   };
 
   function tweetUrlFor(el) {
+    // A photo in a multi-image post has its own permalink (/status/…/photo/N)
+    // so each photo saves as its own item instead of a false duplicate.
+    var photoLink = el.closest && el.closest('a[href*="/photo/"]');
+    if (photoLink && /^\/[^/]+\/status\/\d+\/photo\/\d+/.test(photoLink.getAttribute('href') || '')) {
+      return 'https://x.com' + photoLink.getAttribute('href');
+    }
     var article = el.closest('article');
     if (!article) return location.href;
     var links = article.querySelectorAll('a[href*="/status/"]');
@@ -273,6 +280,31 @@
 
   // ---------- observer loop ----------
   var scanQueued = false;
+  // One click saves every photo and video of a multi-media post, by
+  // clicking each per-item save button (so every rule above applies).
+  function addSaveAll(article) {
+    try {
+      if (article.dataset.vlAll) return;
+      var wraps = article.querySelectorAll('.vl-btns');
+      if (wraps.length < 2) return;
+      article.dataset.vlAll = '1';
+      var btn = document.createElement('button');
+      btn.className = 'vl-btn vl-save-all';
+      btn.type = 'button';
+      btn.title = STR.saveAll;
+      btn.textContent = '●' + wraps.length;
+      btn.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        article.querySelectorAll('.vl-btn.vl-save').forEach(function (s) {
+          if (s.textContent !== '✓') s.click();
+        });
+        btn.textContent = '✓';
+        btn.title = STR.saved;
+      });
+      wraps[0].appendChild(btn);
+    } catch (e) { /* fail silent */ }
+  }
+
   function scan() {
     scanQueued = false;
     try {
@@ -281,6 +313,7 @@
         applyViewingPrefs(v);
       });
       document.querySelectorAll('[data-testid="tweetPhoto"] img').forEach(addImageButtons);
+      document.querySelectorAll('article').forEach(addSaveAll);
       revealTick();
     } catch (e) { /* fail silent */ }
   }

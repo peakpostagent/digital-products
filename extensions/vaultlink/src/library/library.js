@@ -177,18 +177,20 @@ function renderFolders() {
   all.className = 'nav-item' + (state.folder === '' ? ' active' : '');
   all.textContent = 'All saved';
   all.addEventListener('click', () => { state.folder = ''; renderFolders(); render(); });
+  makeDropTarget(all, null);
   nav.appendChild(all);
   for (const f of folders) {
     const b = document.createElement('button');
     b.className = 'nav-item' + (state.folder === f.id ? ' active' : '');
     const count = items.filter((i) => i.folderId === f.id).length;
     b.textContent = `${f.name} (${count})`;
-    b.title = 'Click to open · double-click to rename';
+    b.title = 'Click to open · double-click to rename · drop cards here';
     b.addEventListener('click', () => { state.folder = f.id; renderFolders(); render(); });
     b.addEventListener('dblclick', async () => {
       const name = prompt('Rename folder', f.name);
       if (name && name.trim()) { await VaultDB.renameFolder(f.id, name.trim()); folders = await VaultDB.listFolders(); renderFolders(); }
     });
+    makeDropTarget(b, f.id);
     nav.appendChild(b);
   }
   // bulk + drawer folder selects
@@ -202,6 +204,31 @@ function renderFolders() {
       sel.appendChild(o);
     }
   }
+}
+
+// ---------- drag to folder ----------
+const DRAG_TYPE = 'application/x-vaultlink-ids';
+
+function makeDropTarget(el, folderId) {
+  el.addEventListener('dragover', (e) => {
+    if (!Array.from(e.dataTransfer.types).includes(DRAG_TYPE)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    el.classList.add('drop-target');
+  });
+  el.addEventListener('dragleave', () => el.classList.remove('drop-target'));
+  el.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    el.classList.remove('drop-target');
+    let ids;
+    try { ids = JSON.parse(e.dataTransfer.getData(DRAG_TYPE)); } catch (err) { return; }
+    if (!Array.isArray(ids) || !ids.length) return;
+    for (const id of ids) await VaultDB.updateItem(id, { folderId });
+    items = await VaultDB.listItems();
+    state.selected.clear();
+    $('bulk-count').textContent = '0 selected';
+    renderFolders(); render();
+  });
 }
 
 function renderTags() {
@@ -267,6 +294,31 @@ function render() {
     m.textContent = `${item.site} · ${new Date(item.addedAt).toLocaleDateString()}`;
     body.appendChild(t); body.appendChild(m);
     card.appendChild(body);
+
+    const copy = document.createElement('button');
+    copy.className = 'copy-link';
+    copy.title = 'Copy link';
+    copy.textContent = '🔗';
+    copy.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(item.url).then(() => {
+        copy.textContent = '✓';
+        setTimeout(() => { copy.textContent = '🔗'; }, 1200);
+      }).catch(() => { /* clipboard unavailable */ });
+    });
+    card.appendChild(copy);
+
+    // Drag a card onto a folder in the left rail. Dragging one of the
+    // selected cards takes the whole selection with it.
+    card.draggable = true;
+    card.addEventListener('dragstart', (e) => {
+      const ids = state.selected.has(item.id) && state.selected.size
+        ? [...state.selected] : [item.id];
+      e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(ids));
+      e.dataTransfer.effectAllowed = 'move';
+      card.classList.add('dragging');
+    });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
 
     card.addEventListener('click', () => {
       if (state.bulk) { pick.click(); return; }

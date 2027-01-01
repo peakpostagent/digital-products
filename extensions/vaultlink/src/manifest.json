@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VaultLink — Private Video Library",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Your private video library. Save any video's link in one place on your computer — no likes, no bookmarks, no follows.",
   "permissions": ["storage", "contextMenus", "activeTab", "scripting"],
   "host_permissions": ["*://x.com/*", "*://twitter.com/*"],
