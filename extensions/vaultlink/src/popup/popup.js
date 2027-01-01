@@ -64,28 +64,60 @@ document.getElementById('reveal-no').addEventListener('click', function () {
 
 // ---- save this video (works on any site via activeTab) ----
 function collectPageInfo() {
-  var og = document.querySelector('meta[property="og:image"]');
-  var video = document.querySelector('video');
-  // Best thumbnail: grab the frame that is on screen right now, in the
-  // page's own context (no cross-origin fetch involved). Falls back to the
-  // poster/og:image URL if the canvas is tainted or the video isn't ready.
-  var frame = null;
-  if (video && video.readyState >= 2 && video.videoWidth) {
+  // Video sites scatter many <video> elements around one page (hover
+  // previews are videos too). Score them and capture from the best one:
+  // the big player that actually has data, ideally the one playing.
+  function grab(video) {
     try {
+      if (!video || video.readyState < 2 || !video.videoWidth) return null;
       var w = Math.min(320, video.videoWidth);
       var h = Math.round(video.videoHeight * (w / video.videoWidth));
       var c = document.createElement('canvas');
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(video, 0, 0, w, h);
-      frame = c.toDataURL('image/jpeg', 0.8);
-    } catch (e) { frame = null; }
+      return c.toDataURL('image/jpeg', 0.8);
+    } catch (e) { return null; } // tainted canvas or detached element
   }
-  return {
+
+  var vids = Array.prototype.slice.call(document.querySelectorAll('video'));
+  vids.sort(function (a, b) {
+    function score(v) {
+      var s = (v.videoWidth || 0) * (v.videoHeight || 0);
+      if (v.readyState >= 2) s += 1e7;
+      if (!v.paused || v.currentTime > 0) s += 5e7; // the one being watched
+      return s;
+    }
+    return score(b) - score(a);
+  });
+
+  var frame = null;
+  for (var i = 0; i < vids.length && !frame; i++) frame = grab(vids[i]);
+
+  var og = document.querySelector('meta[property="og:image"]');
+  var posterUrl = (vids[0] && vids[0].poster) || (og && og.content) || null;
+
+  var info = {
     url: location.href,
     title: document.title,
     frame: frame,
-    poster: (video && video.poster) || (og && og.content) || null
+    poster: posterUrl
   };
+  if (frame || !posterUrl) return info;
+
+  // No frame but there is a poster URL: fetch it HERE, in the page's own
+  // context — the site's CDN usually allows its own pages but blocks the
+  // extension popup. Returning a promise is fine for executeScript.
+  return fetch(posterUrl).then(function (r) {
+    if (!r.ok) throw 0;
+    return r.blob();
+  }).then(function (blob) {
+    return new Promise(function (resolve) {
+      var fr = new FileReader();
+      fr.onload = function () { info.frame = fr.result; resolve(info); };
+      fr.onerror = function () { resolve(info); };
+      fr.readAsDataURL(blob);
+    });
+  }).catch(function () { return info; });
 }
 
 saveBtn.addEventListener('click', function () {
@@ -93,12 +125,22 @@ saveBtn.addEventListener('click', function () {
   chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
     var tab = tabs[0];
     if (!tab || !tab.id) return;
+    // allFrames: players are often inside an iframe. Prefer the frame that
+    // produced a real thumbnail; keep the TOP page's url/title either way.
     chrome.scripting.executeScript(
-      { target: { tabId: tab.id }, func: collectPageInfo },
+      { target: { tabId: tab.id, allFrames: true }, func: collectPageInfo },
       function (results) {
-        var info = (results && results[0] && results[0].result) ||
-          { url: tab.url, title: tab.title, poster: null };
-        finishSave(info);
+        var all = (results || []).map(function (r) { return r && r.result; })
+          .filter(Boolean);
+        var top = all[0] || { url: tab.url, title: tab.title, poster: null };
+        var best = all.find(function (r) { return r.frame; }) ||
+          all.find(function (r) { return r.poster; }) || top;
+        finishSave({
+          url: top.url || tab.url,
+          title: top.title || tab.title,
+          frame: best.frame || null,
+          poster: best.poster || null
+        });
       }
     );
   });
