@@ -174,3 +174,8 @@ select {
 }
 .lock-box .primary { width: 100%; }
 #lock-msg { min-height: 20px; margin-bottom: 8px; }
+
+/* Error feedback (wrong PIN, failed saves) */
+.err { color: #f87171 !important; }
+@keyframes vl-shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.shake { animation: vl-shake .18s 2; }

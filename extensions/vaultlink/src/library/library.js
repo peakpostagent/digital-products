@@ -31,7 +31,7 @@ async function checkLock() {
   const rec = await VaultPin.getRecord();
   if (!rec) { showApp(); return; }
   const s = await chrome.storage.session.get('vlUnlocked');
-  if (s.vlUnlocked) { showApp(); $('lock-now').hidden = false; return; }
+  if (s.vlUnlocked) { showApp(); return; }
   $('lock-screen').hidden = false;
   $('pin-input').focus();
 }
@@ -43,21 +43,36 @@ async function tryUnlock() {
   if (res.ok) {
     await chrome.storage.session.set({ vlUnlocked: true });
     $('lock-screen').hidden = true;
-    $('lock-now').hidden = false;
     showApp();
-  } else if (res.waitMs > 0) {
-    $('lock-msg').textContent = `Too many tries — wait ${Math.ceil(res.waitMs / 1000)}s.`;
-    $('pin-input').value = '';
-  } else {
-    $('lock-msg').textContent = 'Wrong PIN.';
-    $('pin-input').value = '';
+    return;
   }
+  const msg = $('lock-msg');
+  msg.classList.add('err');
+  msg.textContent = res.waitMs > 0
+    ? `Too many tries — wait ${Math.ceil(res.waitMs / 1000)}s.`
+    : 'Wrong PIN — try again.';
+  $('pin-input').value = '';
+  const box = document.querySelector('.lock-box');
+  box.classList.remove('shake');
+  void box.offsetWidth; // restart the animation
+  box.classList.add('shake');
 }
 
 $('unlock-btn').addEventListener('click', tryUnlock);
 $('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
 
 $('lock-now').addEventListener('click', async () => {
+  const rec = await VaultPin.getRecord();
+  if (!rec) {
+    // No PIN yet: locking is meaningless, so take the user to where they set one.
+    syncSettingsUI();
+    $('pin-not-set').hidden = false;
+    $('pin-set').hidden = true;
+    $('settings').hidden = false;
+    $('settings-msg').textContent = 'Set a PIN below first — that is what the lock uses.';
+    $('new-pin').focus();
+    return;
+  }
   await chrome.storage.session.remove('vlUnlocked');
   location.reload();
 });
@@ -342,7 +357,6 @@ $('set-pin').addEventListener('click', async () => {
   $('new-pin').value = '';
   $('pin-not-set').hidden = true;
   $('pin-set').hidden = false;
-  $('lock-now').hidden = false;
   $('settings-msg').textContent = 'PIN set. The library now locks on open.';
 });
 
@@ -358,7 +372,6 @@ $('remove-pin').addEventListener('click', async () => {
   $('old-pin').value = '';
   $('pin-not-set').hidden = false;
   $('pin-set').hidden = true;
-  $('lock-now').hidden = true;
   $('settings-msg').textContent = 'PIN removed.';
 });
 
