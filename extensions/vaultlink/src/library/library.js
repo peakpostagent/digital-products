@@ -27,6 +27,17 @@ let state = {
 const $ = (id) => document.getElementById(id);
 
 // ---------- lock gate ----------
+// Storage calls can hang forever when a profile's extension storage backend
+// is corrupted (seen in the wild 2027-01-01). Everything the lock screen
+// waits on gets a deadline so the user always sees SOMETHING.
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(
+      () => reject(new Error('storage is not responding — this Chrome profile may have corrupted extension storage')), ms))
+  ]);
+}
+
 async function checkLock() {
   const rec = await VaultPin.getRecord();
   if (!rec) { showApp(); return; }
@@ -37,20 +48,40 @@ async function checkLock() {
 }
 
 async function tryUnlock() {
+  const msg = $('lock-msg');
   const pin = $('pin-input').value;
-  if (!pin) return;
-  const res = await VaultPin.verify(pin);
-  if (res.ok) {
-    await chrome.storage.session.set({ vlUnlocked: true });
-    $('lock-screen').hidden = true;
-    showApp();
+  if (!pin) {
+    msg.classList.add('err');
+    msg.textContent = 'Type your PIN first.';
     return;
   }
-  const msg = $('lock-msg');
-  msg.classList.add('err');
-  msg.textContent = res.waitMs > 0
-    ? `Too many tries — wait ${Math.ceil(res.waitMs / 1000)}s.`
-    : 'Wrong PIN — try again.';
+  // Visible from the first instant: if this text never appears, the click
+  // never reached this code at all.
+  msg.classList.remove('err');
+  msg.textContent = 'Checking…';
+  try {
+    const res = await withTimeout(VaultPin.verify(pin), 8000);
+    if (res.ok) {
+      // Fire-and-forget: a broken storage backend must not block unlocking.
+      try { chrome.storage.session.set({ vlUnlocked: true }).catch(() => {}); } catch (e) { /* ignore */ }
+      $('lock-screen').hidden = true;
+      showApp();
+      return;
+    }
+    msg.classList.add('err');
+    if (res.corrupt) {
+      msg.textContent = 'The stored PIN record is unreadable (old test build). Use "Forgot PIN?" below to reset.';
+    } else if (res.waitMs > 0) {
+      msg.textContent = `Too many tries — wait ${Math.ceil(res.waitMs / 1000)}s.`;
+    } else {
+      msg.textContent = 'Wrong PIN — try again.';
+    }
+  } catch (e) {
+    // Whatever happens, the user must see it — never fail silently.
+    msg.classList.add('err');
+    msg.textContent = 'PIN check failed: ' + (e && e.message ? e.message : e) +
+      ' — use "Forgot PIN?" below.';
+  }
   $('pin-input').value = '';
   const box = document.querySelector('.lock-box');
   box.classList.remove('shake');
@@ -60,6 +91,35 @@ async function tryUnlock() {
 
 $('unlock-btn').addEventListener('click', tryUnlock);
 $('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
+
+// Forgot PIN: the only way out without the PIN erases the library too —
+// otherwise the lock would protect nothing.
+$('forgot-pin').addEventListener('click', () => {
+  $('reset-confirm').hidden = !$('reset-confirm').hidden;
+});
+$('reset-no').addEventListener('click', () => { $('reset-confirm').hidden = true; });
+$('reset-yes').addEventListener('click', async () => {
+  const msg = $('lock-msg');
+  try {
+    await withTimeout(chrome.storage.local.remove('vlPin'), 5000);
+    try { localStorage.removeItem('vlPinMirror'); } catch (e) { /* ignore */ }
+    try { chrome.storage.session.remove('vlUnlocked').catch(() => {}); } catch (e) { /* ignore */ }
+    await withTimeout(VaultDB.wipeAll(), 8000).catch(() => {});
+    // Read back: if the record is still there, this profile's storage is
+    // refusing writes and no in-page fix can help.
+    const still = await withTimeout(chrome.storage.local.get('vlPin'), 5000);
+    if (still && still.vlPin) {
+      msg.classList.add('err');
+      msg.textContent = 'Reset failed: this Chrome profile is refusing storage writes. ' +
+        'The extension storage backend is corrupted — test in a different Chrome profile.';
+      return;
+    }
+    location.reload();
+  } catch (e) {
+    msg.classList.add('err');
+    msg.textContent = 'Reset failed: ' + (e && e.message ? e.message : e);
+  }
+});
 
 $('lock-now').addEventListener('click', async () => {
   const rec = await VaultPin.getRecord();

@@ -17,6 +17,14 @@
              placeholder="Enter PIN" aria-label="Enter PIN">
       <p id="lock-msg" class="dim"></p>
       <button id="unlock-btn" class="primary">Unlock</button>
+      <button id="forgot-pin" class="ghost small">Forgot PIN?</button>
+      <div id="reset-confirm" hidden>
+        <p class="err">Resetting removes the PIN <strong>and erases every saved
+        item</strong> — that is what keeps the library private from anyone
+        clicking this button. This cannot be undone.</p>
+        <button id="reset-yes" class="danger small">Erase library and reset</button>
+        <button id="reset-no" class="ghost small">Cancel</button>
+      </div>
       <p id="lock-version" class="dim small-print"></p>
     </div>
   </div>

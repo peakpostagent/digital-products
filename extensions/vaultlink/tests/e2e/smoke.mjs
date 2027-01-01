@@ -25,9 +25,19 @@ function check(label, ok, detail) {
   if (!ok) failures++;
 }
 
-function launch() {
+async function launch() {
+  // Chrome stable dropped --load-extension (2025); Edge (same engine) keeps it.
+  for (const channel of ['msedge', 'chrome']) {
+    try {
+      return await launchWith(channel);
+    } catch (e) { /* channel not installed */ }
+  }
+  throw new Error('neither Chrome nor Edge could be launched');
+}
+
+function launchWith(channel) {
   return chromium.launchPersistentContext(PROFILE, {
-    channel: 'msedge',
+    channel,
     headless: false,
     viewport: { width: 1100, height: 700 },
     args: [
@@ -55,6 +65,13 @@ async function waitFor(fn, ms, step) {
   }
 }
 
+function vis(page, sel) {
+  return page.evaluate((s) => {
+    const el = document.querySelector(s);
+    return !!el && getComputedStyle(el).display !== 'none';
+  }, sel);
+}
+
 const ctx = await launch();
 try {
   const id = await extensionId(ctx);
@@ -65,10 +82,11 @@ try {
   await page.goto(LIB);
 
   // 1. Empty state shows (no PIN set yet, app visible).
-  const empty = await waitFor(() => page.evaluate(() =>
-    !document.getElementById('app').hidden &&
-    !document.getElementById('empty').hidden), 8000);
+  const empty = await waitFor(async () =>
+    (await vis(page, '#app')) && (await vis(page, '#empty')) || null, 8000);
   check('empty state renders with no PIN gate', !!empty);
+  const lockHiddenFresh = await vis(page, '#lock-screen');
+  check('lock screen NOT visible on fresh install', lockHiddenFresh === false);
 
   // 2. Save two items through the real SW message path + one duplicate.
   const saveRes = await page.evaluate(() => new Promise((resolve) => {
@@ -120,13 +138,11 @@ try {
     await chrome.storage.session.remove('vlUnlocked');
   });
   await page.reload();
-  const locked = await waitFor(() => page.evaluate(() =>
-    !document.getElementById('lock-screen').hidden), 6000);
+  const locked = await waitFor(async () => (await vis(page, '#lock-screen')) || null, 6000);
   check('lock screen appears once PIN is set', !!locked);
 
-  const noThumbs = await page.evaluate(() =>
-    document.getElementById('app').hidden);
-  check('no library content behind the lock', noThumbs === true);
+  const appBehind = await vis(page, '#app');
+  check('no library content behind the lock', appBehind === false);
 
   await page.fill('#pin-input', '0000');
   await page.click('#unlock-btn');
@@ -136,9 +152,35 @@ try {
 
   await page.fill('#pin-input', '2468');
   await page.click('#unlock-btn');
-  const unlocked = await waitFor(() => page.evaluate(() =>
-    !document.getElementById('app').hidden || null), 15000);
-  check('right PIN unlocks', !!unlocked);
+  const unlocked = await waitFor(async () =>
+    ((await vis(page, '#app')) && !(await vis(page, '#lock-screen'))) || null, 15000);
+  check('right PIN unlocks (lock screen really gone)', !!unlocked);
+
+  // 6b. A corrupt PIN record (old test build / mangled storage) must show a
+  // visible recovery message, never fail silently — and "Forgot PIN" must
+  // reset PIN + library.
+  await page.evaluate(async () => {
+    await chrome.storage.local.set({ vlPin: { hash: 'not-a-record' } }); // no salt
+    await chrome.storage.session.remove('vlUnlocked');
+  });
+  await page.reload();
+  await waitFor(() => page.evaluate(() =>
+    !document.getElementById('lock-screen').hidden || null), 6000);
+  await page.fill('#pin-input', '1111');
+  await page.click('#unlock-btn');
+  const corruptMsg = await waitFor(() => page.evaluate(() =>
+    document.getElementById('lock-msg').textContent.includes('reset') || null), 15000);
+  check('corrupt PIN record shows recovery message', !!corruptMsg);
+
+  await page.click('#forgot-pin');
+  await page.click('#reset-yes');
+  await page.waitForLoadState('load').catch(() => {});
+  await page.waitForTimeout(1500);
+  const resetOpen = await waitFor(async () =>
+    ((await vis(page, '#app')) && !(await vis(page, '#lock-screen'))) || null, 15000);
+  const itemsAfterReset = await page.evaluate(() => self.VaultDB.listItems().then((l) => l.length));
+  check('forgot-PIN reset opens library', !!resetOpen);
+  check('reset erased saved items', itemsAfterReset === 0, String(itemsAfterReset));
 
   // 7. Content script health check on a plain page is a no-op (fail-safe):
   // x.com markup absent -> no vl- buttons, no errors thrown.

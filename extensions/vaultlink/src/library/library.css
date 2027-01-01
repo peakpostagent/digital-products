@@ -1,3 +1,8 @@
+/* Any element the JS hides must STAY hidden: author display rules (flex,
+   grid) otherwise override the hidden attribute — the v1.0.0 bug where the
+   lock screen permanently covered the app. */
+[hidden] { display: none !important; }
+
 :root {
   --bg: #0f1117;
   --panel: #171a22;

@@ -5,7 +5,13 @@ const store = {};
 globalThis.chrome = {
   storage: {
     local: {
-      get: vi.fn((key) => Promise.resolve(key in store ? { [key]: store[key] } : {})),
+      // getRecord uses the callback form (with a timeout race); keep the
+      // promise form working too for any other caller.
+      get: vi.fn((key, cb) => {
+        const res = key in store ? { [key]: store[key] } : {};
+        if (typeof cb === 'function') { cb(res); return; }
+        return Promise.resolve(res);
+      }),
       set: vi.fn((obj) => { Object.assign(store, obj); return Promise.resolve(); }),
       remove: vi.fn((key) => { delete store[key]; return Promise.resolve(); })
     }
@@ -16,7 +22,11 @@ const VaultPin = (await import('../src/lib/pin.js')).default;
 // Speed the KDF way up for tests only.
 VaultPin.ITERATIONS = 1000;
 
-beforeEach(() => { for (const k of Object.keys(store)) delete store[k]; });
+beforeEach(() => {
+  for (const k of Object.keys(store)) delete store[k];
+  // Clear the localStorage mirror too when the test env provides one.
+  try { globalThis.localStorage && localStorage.removeItem('vlPinMirror'); } catch (e) { /* node env */ }
+});
 
 describe('VaultPin', () => {
   it('accepts anything when no PIN is set', async () => {

@@ -87,6 +87,21 @@ var VaultDB = {
     });
   },
 
+  // Empties both stores without indexedDB.deleteDatabase: a delete blocks
+  // (and every later open hangs) while the service worker still holds its
+  // connection, so clearing in a transaction is the only safe wipe.
+  wipeAll: function () {
+    return VaultDB.open().then(function (db) {
+      var tx = db.transaction(['items', 'folders'], 'readwrite');
+      tx.objectStore('items').clear();
+      tx.objectStore('folders').clear();
+      return new Promise(function (resolve, reject) {
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  },
+
   addFolder: function (name) {
     var folder = { id: crypto.randomUUID(), name: name, createdAt: Date.now() };
     return VaultDB.open().then(function (db) {
