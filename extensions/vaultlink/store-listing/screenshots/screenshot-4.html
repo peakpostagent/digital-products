@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultLink screenshot 4 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    background: linear-gradient(135deg, #0a0d12 0%, #0d1420 55%, #0a1a1c 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0; display: flex; align-items: center; gap: 56px; padding: 0 56px;
+  }
+  .copy { width: 420px; flex-shrink: 0; }
+  .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .gem { width: 22px; height: 22px; border-radius: 7px; background: #101722; border: 2px solid #14b8a6; position: relative; }
+  .gem::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #14b8a6; }
+  .kicker b { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #14b8a6; }
+  h1 { font-size: 52px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #2dd4bf; font-style: normal; }
+  .sub { margin-top: 18px; font-size: 18.5px; line-height: 1.55; color: #9aa0ae; }
+  .note { margin-top: 24px; padding: 14px 16px; border-radius: 10px; background: rgba(20,184,166,.08);
+    border: 1px solid rgba(20,184,166,.3); font-size: 14px; line-height: 1.5; color: #9fd8cf; }
+  /* Settings mock */
+  .panel { flex: 1; max-width: 560px; background: #0d1117; border: 1px solid #1f2733; border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55); height: 640px; padding: 22px 24px; }
+  .panel h3 { font-size: 16px; font-weight: 700; color: #dbe1ea; margin-bottom: 4px; }
+  .panel .cap { font-size: 12.5px; color: #667080; margin-bottom: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 4px; border-bottom: 1px solid #151c26; }
+  .row div b { display: block; font-size: 14px; font-weight: 600; color: #c6ccd6; }
+  .row div span { font-size: 12px; color: #667080; }
+  .sw { width: 40px; height: 22px; border-radius: 999px; background: #1d2835; position: relative; flex-shrink: 0; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px;
+    border-radius: 50%; background: #5b6472; }
+  .sw.on { background: rgba(20,184,166,.85); }
+  .sw.on::after { left: 20px; background: #06211d; }
+  .sect { margin-top: 16px; font-size: 11px; letter-spacing: 1.2px; color: #5b6472; padding-bottom: 6px; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="kicker"><span class="gem"></span><b>VAULTLINK</b></div>
+    <h1>Tune how you <em>watch.</em></h1>
+    <div class="sub">Small switches that make video pages calmer — set once, applied as you browse.</div>
+    <div class="note">The overlay setting only automates a click you could make yourself, per site and per session, and always asks before turning on.</div>
+  </div>
+  <div class="panel">
+    <h3>Viewing settings</h3>
+    <div class="cap">Applied on video pages while the extension is on</div>
+    <div class="sect">PLAYBACK</div>
+    <div class="row"><div><b>Autoplay off</b><span>Videos wait until you press play</span></div><span class="sw on"></span></div>
+    <div class="row"><div><b>Mute by default</b><span>Sound starts only when you ask</span></div><span class="sw on"></span></div>
+    <div class="row"><div><b>Remember volume &amp; speed</b><span>Per site, restored automatically</span></div><span class="sw on"></span></div>
+    <div class="row"><div><b>Picture-in-picture button</b><span>Pop the video out in one click</span></div><span class="sw"></span></div>
+    <div class="sect">LIBRARY &amp; PRIVACY</div>
+    <div class="row"><div><b>Blur thumbnails until hover</b><span>Applies across the whole grid</span></div><span class="sw on"></span></div>
+    <div class="row"><div><b>Neutral tab title</b><span>The library tab reads as a plain list</span></div><span class="sw"></span></div>
+    <div class="sect">THIS SESSION</div>
+    <div class="row"><div><b>Show media behind content notices</b><span>Per-site opt-in · resets when the browser closes</span></div><span class="sw"></span></div>
+  </div>
+</body>
+</html>

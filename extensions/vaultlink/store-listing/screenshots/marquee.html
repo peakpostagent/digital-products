@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultLink marquee — 1400x560</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1400px; height: 560px; overflow: hidden; }
+  body {
+    background: linear-gradient(120deg, #0a0d12 0%, #0e1822 55%, #0a201e 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0; display: flex; align-items: center; gap: 70px; padding: 0 90px;
+  }
+  .copy { width: 620px; flex-shrink: 0; }
+  .mark { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .gem { width: 40px; height: 40px; border-radius: 12px; background: #101722;
+    border: 3px solid #14b8a6; position: relative; box-shadow: 0 0 26px rgba(20,184,166,.4); }
+  .gem::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #14b8a6; }
+  .mark b { font-size: 30px; font-weight: 800; }
+  h1 { font-size: 54px; line-height: 1.1; font-weight: 800; }
+  h1 em { color: #2dd4bf; font-style: normal; }
+  .chips { margin-top: 26px; display: flex; gap: 12px; }
+  .chip { padding: 9px 18px; border-radius: 999px; font-size: 15.5px; font-weight: 600;
+    background: rgba(20,184,166,.12); border: 1px solid rgba(20,184,166,.4); color: #5eead4; }
+  /* Mini grid */
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: #10151d; border: 1px solid #1d2532; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 16px 48px rgba(0,0,0,.45); }
+  .thumb { height: 96px; position: relative; }
+  .thumb::after { content: "▶"; position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; color: rgba(255,255,255,.85); font-size: 20px; }
+  .t1 { background: linear-gradient(130deg, #13424d, #0e6b5c 60%, #1a8f72); }
+  .t2 { background: linear-gradient(130deg, #2b2f55, #3d3167 60%, #583d72); }
+  .t3 { background: linear-gradient(130deg, #4d3a13, #6b5a0e 60%, #8f7c1a); }
+  .t4 { background: linear-gradient(130deg, #13304d, #0e4a6b 60%, #1a648f); }
+  .t5 { background: linear-gradient(130deg, #4d1332, #6b0e3d 60%, #8f1a50); }
+  .t6 { background: linear-gradient(130deg, #1c4d13, #2e6b0e 60%, #479f1a); }
+  .meta { padding: 9px 12px; }
+  .meta b { display: block; font-size: 12.5px; font-weight: 600; color: #cfd5de;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta span { font-size: 11px; color: #667080; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="mark"><span class="gem"></span><b>VaultLink</b></div>
+    <h1>All your saved videos, <em>in one private place.</em></h1>
+    <div class="chips">
+      <span class="chip">Any site</span>
+      <span class="chip">Folders &amp; tags</span>
+      <span class="chip">PIN lock</span>
+      <span class="chip">No account</span>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="thumb t1"></div><div class="meta"><b>Aurora timelapse</b><span>Nature</span></div></div>
+    <div class="card"><div class="thumb t2"></div><div class="meta"><b>Lecture 12</b><span>Lectures</span></div></div>
+    <div class="card"><div class="thumb t3"></div><div class="meta"><b>Sourdough shaping</b><span>Cooking</span></div></div>
+    <div class="card"><div class="thumb t4"></div><div class="meta"><b>Reef dive</b><span>Nature</span></div></div>
+    <div class="card"><div class="thumb t5"></div><div class="meta"><b>Mobility day 3</b><span>Workouts</span></div></div>
+    <div class="card"><div class="thumb t6"></div><div class="meta"><b>Knife skills</b><span>Cooking</span></div></div>
+  </div>
+</body>
+</html>

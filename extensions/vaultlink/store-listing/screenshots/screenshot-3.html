@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultLink screenshot 3 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    background: linear-gradient(135deg, #0a0d12 0%, #0d1420 55%, #0a1a1c 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0; display: flex; align-items: center; gap: 56px; padding: 0 56px;
+  }
+  .copy { width: 430px; flex-shrink: 0; }
+  .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .gem { width: 22px; height: 22px; border-radius: 7px; background: #101722; border: 2px solid #14b8a6; position: relative; }
+  .gem::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #14b8a6; }
+  .kicker b { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #14b8a6; }
+  h1 { font-size: 52px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #2dd4bf; font-style: normal; }
+  .sub { margin-top: 18px; font-size: 18.5px; line-height: 1.55; color: #9aa0ae; }
+  .feats { margin-top: 26px; }
+  .feat { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .feat .ic { width: 30px; height: 30px; border-radius: 8px; background: rgba(20,184,166,.12);
+    border: 1px solid rgba(20,184,166,.35); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #5eead4; flex-shrink: 0; }
+  .feat b { display: block; font-size: 15.5px; color: #d3d9e2; }
+  .feat span { font-size: 13.5px; color: #7c8795; }
+  kbd { background: #131a24; border: 1px solid #2a3442; border-bottom-width: 2px; border-radius: 5px;
+    padding: 1px 6px; font-size: 12px; font-family: inherit; color: #aeb6c2; }
+  /* Lock screen mock */
+  .lock { flex: 1; max-width: 520px; background: #0d1117; border: 1px solid #1f2733; border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55); height: 600px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; }
+  .shield { width: 64px; height: 64px; border-radius: 18px; background: #101a1a;
+    border: 2.5px solid #14b8a6; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #2dd4bf; margin-bottom: 18px; }
+  .lock h3 { font-size: 20px; font-weight: 700; }
+  .lock p { margin-top: 6px; font-size: 13.5px; color: #667080; }
+  .dots { display: flex; gap: 14px; margin: 26px 0 30px; }
+  .pd { width: 14px; height: 14px; border-radius: 50%; background: #1d2835; }
+  .pd.on { background: #14b8a6; }
+  .pad { display: grid; grid-template-columns: repeat(3, 74px); gap: 12px; }
+  .k { height: 58px; border-radius: 12px; background: #10151d; border: 1px solid #222c3a;
+    display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; color: #c6ccd6; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="kicker"><span class="gem"></span><b>VAULTLINK</b></div>
+    <h1>Yours. <em>Private by design.</em></h1>
+    <div class="sub">The library lives on your computer. No account, no server, no tracking — and a PIN if you want a lock on the door.</div>
+    <div class="feats">
+      <div class="feat"><span class="ic">◉</span><div><b>PIN lock with real encryption</b><span>Nothing shows behind the lock screen</span></div></div>
+      <div class="feat"><span class="ic">▦</span><div><b>Blurred thumbnails until hover</b><span>Calm grid on a shared screen</span></div></div>
+      <div class="feat"><span class="ic">⎋</span><div><b>Panic key — <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>X</kbd></b><span>Blanks the tab and locks the library instantly</span></div></div>
+    </div>
+  </div>
+  <div class="lock">
+    <div class="shield">◉</div>
+    <h3>Library locked</h3>
+    <p>Enter your PIN to open VaultLink</p>
+    <div class="dots"><span class="pd on"></span><span class="pd on"></span><span class="pd"></span><span class="pd"></span></div>
+    <div class="pad">
+      <div class="k">1</div><div class="k">2</div><div class="k">3</div>
+      <div class="k">4</div><div class="k">5</div><div class="k">6</div>
+      <div class="k">7</div><div class="k">8</div><div class="k">9</div>
+      <div class="k"></div><div class="k">0</div><div class="k">⌫</div>
+    </div>
+  </div>
+</body>
+</html>

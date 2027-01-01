@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultLink screenshot 1 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    background: linear-gradient(135deg, #0a0d12 0%, #0d1420 55%, #0a1a1c 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0; display: flex; align-items: center; gap: 48px; padding: 0 56px;
+  }
+  .copy { width: 420px; flex-shrink: 0; }
+  .mark { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; }
+  .gem { width: 30px; height: 30px; border-radius: 9px; background: #101722;
+    border: 2px solid #14b8a6; position: relative; }
+  .gem::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #14b8a6; }
+  .mark b { font-size: 21px; font-weight: 800; letter-spacing: 1.5px; color: #14b8a6; }
+  h1 { font-size: 52px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #2dd4bf; font-style: normal; }
+  .sub { margin-top: 20px; font-size: 19px; line-height: 1.5; color: #9aa0ae; }
+  .chips { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: rgba(20,184,166,.12); border: 1px solid rgba(20,184,166,.4); color: #5eead4; }
+  /* Library mock */
+  .app { flex: 1; background: #0d1117; border: 1px solid #1f2733; border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55); overflow: hidden; height: 620px; display: flex; }
+  .side { width: 168px; background: #0a0e14; border-right: 1px solid #1c2430; padding: 16px 12px; }
+  .side h4 { font-size: 11px; letter-spacing: 1.2px; color: #5b6472; margin: 12px 0 8px; }
+  .f { padding: 7px 10px; border-radius: 7px; font-size: 13.5px; color: #aeb6c2; margin-bottom: 2px; }
+  .f.on { background: rgba(20,184,166,.14); color: #5eead4; font-weight: 600; }
+  .tag { display: inline-block; margin: 2px 3px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; background: #131a24; border: 1px solid #222c3a; color: #8d96a4; }
+  .main { flex: 1; padding: 16px 18px; display: flex; flex-direction: column; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .search { flex: 1; background: #10151d; border: 1px solid #222c3a; border-radius: 8px;
+    padding: 9px 13px; font-size: 13.5px; color: #69717e; }
+  .sort { background: #10151d; border: 1px solid #222c3a; border-radius: 8px;
+    padding: 9px 13px; font-size: 13px; color: #8d96a4; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+  .card { background: #10151d; border: 1px solid #1d2532; border-radius: 10px; overflow: hidden; }
+  .thumb { height: 103px; position: relative; }
+  .thumb::after { content: "▶"; position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; color: rgba(255,255,255,.88); font-size: 21px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .t1 { background: linear-gradient(130deg, #13424d, #0e6b5c 60%, #1a8f72); }
+  .t2 { background: linear-gradient(130deg, #2b2f55, #3d3167 60%, #583d72); }
+  .t3 { background: linear-gradient(130deg, #4d3a13, #6b5a0e 60%, #8f7c1a); }
+  .t4 { background: linear-gradient(130deg, #13304d, #0e4a6b 60%, #1a648f); }
+  .t5 { background: linear-gradient(130deg, #4d1332, #6b0e3d 60%, #8f1a50); }
+  .t6 { background: linear-gradient(130deg, #1c4d13, #2e6b0e 60%, #479f1a); }
+  .meta { padding: 9px 11px; }
+  .meta b { display: block; font-size: 12.5px; font-weight: 600; color: #cfd5de;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta span { font-size: 11px; color: #667080; }
+  .dur { position: absolute; right: 7px; bottom: 7px; background: rgba(0,0,0,.72);
+    padding: 2px 7px; border-radius: 5px; font-size: 10.5px; color: #dbe1ea; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="mark"><span class="gem"></span><b>VAULTLINK</b></div>
+    <h1>All your saved videos. <em>One private library.</em></h1>
+    <div class="sub">Save a video's link from any site. Folders, tags and search — on your computer, not on your social accounts.</div>
+    <div class="chips">
+      <span class="chip">Any site</span>
+      <span class="chip">Folders &amp; tags</span>
+      <span class="chip">No account</span>
+    </div>
+  </div>
+  <div class="app">
+    <div class="side">
+      <h4>LIBRARY</h4>
+      <div class="f on">All saves · 48</div>
+      <div class="f">Nature · 14</div>
+      <div class="f">Lectures · 11</div>
+      <div class="f">Cooking · 9</div>
+      <div class="f">Workouts · 7</div>
+      <h4>TAGS</h4>
+      <div><span class="tag">4k</span><span class="tag">rewatch</span><span class="tag">howto</span><span class="tag">music</span></div>
+    </div>
+    <div class="main">
+      <div class="bar"><div class="search">Search titles, notes, tags…</div><div class="sort">Newest saved ▾</div></div>
+      <div class="grid">
+        <div class="card"><div class="thumb t1"><span class="dur">12:40</span></div><div class="meta"><b>Aurora timelapse over Tromsø</b><span>vimeo.com · Nature</span></div></div>
+        <div class="card"><div class="thumb t2"><span class="dur">48:12</span></div><div class="meta"><b>Lecture 12 — Thermodynamics</b><span>university portal · Lectures</span></div></div>
+        <div class="card"><div class="thumb t3"><span class="dur">8:05</span></div><div class="meta"><b>Sourdough shaping, slow motion</b><span>x.com · Cooking</span></div></div>
+        <div class="card"><div class="thumb t4"><span class="dur">22:31</span></div><div class="meta"><b>Reef dive — Raja Ampat</b><span>dailymotion.com · Nature</span></div></div>
+        <div class="card"><div class="thumb t5"><span class="dur">15:58</span></div><div class="meta"><b>Mobility routine, day 3</b><span>x.com · Workouts</span></div></div>
+        <div class="card"><div class="thumb t6"><span class="dur">6:47</span></div><div class="meta"><b>Knife skills: julienne basics</b><span>cooking site · Cooking</span></div></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

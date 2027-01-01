@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultLink screenshot 2 — 1280x800</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    background: linear-gradient(135deg, #0a0d12 0%, #0d1420 55%, #0a1a1c 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #e8eaf0; display: flex; align-items: center; gap: 52px; padding: 0 56px;
+  }
+  .copy { width: 430px; flex-shrink: 0; }
+  .kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .gem { width: 22px; height: 22px; border-radius: 7px; background: #101722; border: 2px solid #14b8a6; position: relative; }
+  .gem::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #14b8a6; }
+  .kicker b { font-size: 15px; font-weight: 800; letter-spacing: 1.5px; color: #14b8a6; }
+  h1 { font-size: 50px; line-height: 1.12; font-weight: 800; }
+  h1 em { color: #2dd4bf; font-style: normal; }
+  .sub { margin-top: 18px; font-size: 18.5px; line-height: 1.55; color: #9aa0ae; }
+  .ways { margin-top: 26px; }
+  .way { display: flex; gap: 12px; align-items: center; margin-bottom: 13px; font-size: 15.5px; color: #c6ccd6; }
+  .way .ic { width: 30px; height: 30px; border-radius: 8px; background: rgba(20,184,166,.12);
+    border: 1px solid rgba(20,184,166,.35); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #5eead4; flex-shrink: 0; }
+  kbd { background: #131a24; border: 1px solid #2a3442; border-bottom-width: 2px; border-radius: 5px;
+    padding: 2px 7px; font-size: 12.5px; font-family: inherit; color: #aeb6c2; }
+  /* Video page mock */
+  .page { flex: 1; background: #0d1117; border: 1px solid #1f2733; border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55); overflow: hidden; height: 600px; position: relative; }
+  .chrome { height: 40px; background: #0a0e14; border-bottom: 1px solid #1c2430;
+    display: flex; align-items: center; padding: 0 14px; gap: 7px; }
+  .dotc { width: 10px; height: 10px; border-radius: 50%; background: #242e3c; }
+  .urlbar { flex: 1; margin-left: 8px; background: #10151d; border-radius: 6px; height: 24px;
+    display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: #667080; }
+  .player { height: 378px; background:
+    radial-gradient(ellipse at 30% 40%, rgba(20,120,140,.35), transparent 55%),
+    linear-gradient(130deg, #13424d, #0c2733 55%, #091320); position: relative; }
+  .player::after { content: "▶"; position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 54px; color: rgba(255,255,255,.85); }
+  .savebtn { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px;
+    background: #0f1720; border: 1.5px solid #14b8a6; border-radius: 10px; padding: 10px 16px;
+    font-size: 14.5px; font-weight: 700; color: #5eead4; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .savebtn .gem2 { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #14b8a6; position: relative; }
+  .savebtn .gem2::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #14b8a6; }
+  .toast { position: absolute; right: 16px; top: 72px; background: #101a1a; border: 1px solid rgba(20,184,166,.5);
+    border-radius: 10px; padding: 12px 15px; width: 270px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+  .toast b { font-size: 13.5px; color: #d7f5ef; display: block; }
+  .toast span { font-size: 12px; color: #7c8795; }
+  .vtitle { padding: 16px 18px 6px; font-size: 17px; font-weight: 700; color: #dbe1ea; }
+  .vmeta { padding: 0 18px; font-size: 13px; color: #667080; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="kicker"><span class="gem"></span><b>VAULTLINK</b></div>
+    <h1>Save any video <em>in one click.</em></h1>
+    <div class="sub">A quiet Save button appears on videos you watch. The link, title and thumbnail go straight to your library.</div>
+    <div class="ways">
+      <div class="way"><span class="ic">▣</span>Floating Save button on the video</div>
+      <div class="way"><span class="ic">☰</span>Right-click menu on any page</div>
+      <div class="way"><span class="ic">⌨</span>Keyboard shortcut — <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd></div>
+    </div>
+  </div>
+  <div class="page">
+    <div class="chrome"><span class="dotc"></span><span class="dotc"></span><span class="dotc"></span>
+      <div class="urlbar">video-site.example/watch/coastal-drone-reel</div></div>
+    <div class="player">
+      <div class="savebtn"><span class="gem2"></span>Save this video</div>
+      <div class="toast"><b>Saved to your library</b><span>Coastal cliffs at golden hour · Folder: Nature</span></div>
+    </div>
+    <div class="vtitle">Coastal cliffs at golden hour — drone reel</div>
+    <div class="vmeta">Saved with its link, title and thumbnail · Works on the sites you already use</div>
+  </div>
+</body>
+</html>
