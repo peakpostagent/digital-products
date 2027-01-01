@@ -11,12 +11,17 @@
 
 // Pro libs — vendored ExtensionPay SDK, billing wrapper, watchlist engine,
 // and the header analyzer shared with the popup.
-importScripts(
-  '../lib/extpay-sdk.js',
-  '../lib/extpay.js',
-  '../lib/headers.js',
-  '../lib/pro.js'
-);
+// importScripts exists only in Chrome's service-worker context; the Firefox
+// build runs this file as an event page and preloads these libs through
+// background.scripts in its manifest.
+if (typeof importScripts === 'function') {
+  importScripts(
+    '../lib/extpay-sdk.js',
+    '../lib/extpay.js',
+    '../lib/headers.js',
+    '../lib/pro.js'
+  );
+}
 
 var extpay = null;
 if (self.ShPro) {
