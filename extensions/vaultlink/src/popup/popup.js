@@ -63,7 +63,7 @@ document.getElementById('reveal-no').addEventListener('click', function () {
 });
 
 // ---- save this video (works on any site via activeTab) ----
-function collectPageInfo() {
+async function collectPageInfo() {
   // Video sites scatter many <video> elements around one page (hover
   // previews are videos too). Score them and capture from the best one:
   // the big player that actually has data, ideally the one playing.
@@ -79,6 +79,35 @@ function collectPageInfo() {
     } catch (e) { return null; } // tainted canvas or detached element
   }
 
+  // The first seconds are intro/logo cards. If the playhead is still near
+  // the start and we know the length, peek ~25% in for the shot, then put
+  // the playhead back exactly where it was.
+  function captureSmart(video) {
+    var shot0 = grab(video);
+    var t0 = video.currentTime;
+    var d = video.duration;
+    if (t0 >= 5 || !isFinite(d) || d <= 20) return Promise.resolve(shot0);
+    var target = Math.min(Math.max(d * 0.25, 10), d - 1);
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        var shot = grab(video) || shot0;
+        try { video.currentTime = t0; } catch (e) { /* ignore */ }
+        resolve(shot);
+      }
+      var to = setTimeout(finish, 4000); // slow network: give up, keep shot0
+      video.addEventListener('seeked', function h() {
+        video.removeEventListener('seeked', h);
+        clearTimeout(to);
+        // One frame delay so the decoder has painted the new position.
+        requestAnimationFrame(function () { setTimeout(finish, 50); });
+      });
+      try { video.currentTime = target; } catch (e) { finish(); }
+    });
+  }
+
   var vids = Array.prototype.slice.call(document.querySelectorAll('video'));
   vids.sort(function (a, b) {
     function score(v) {
@@ -91,7 +120,10 @@ function collectPageInfo() {
   });
 
   var frame = null;
-  for (var i = 0; i < vids.length && !frame; i++) frame = grab(vids[i]);
+  for (var i = 0; i < Math.min(vids.length, 3) && !frame; i++) {
+    if (!vids[i].videoWidth || vids[i].readyState < 2) continue;
+    frame = await captureSmart(vids[i]);
+  }
 
   var og = document.querySelector('meta[property="og:image"]');
   var posterUrl = (vids[0] && vids[0].poster) || (og && og.content) || null;
