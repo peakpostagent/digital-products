@@ -140,16 +140,16 @@
       </label>
       <p class="dim small-print" id="s-backup-msg"></p>
 
-      <h4>Auto-scroll on X <span class="pro">Pro — free in this test build</span></h4>
-      <label>Speed
-        <select id="s-scroll-speed">
-          <option value="1">Slow</option>
-          <option value="2">Medium</option>
-          <option value="4">Fast</option>
-        </select>
+      <h4>Auto-advance on X <span class="pro">Pro — free in this test build</span></h4>
+      <label>Stay on images (seconds)
+        <input type="number" id="s-image-dwell" min="1" max="120" step="1" style="width:64px">
       </label>
-      <p class="dim small-print">Turn it on per tab from the popup. Your own
-      scrolling pauses it for a few seconds.</p>
+      <label class="check"><input type="checkbox" id="s-fs-carry"> Keep full screen from post to post</label>
+      <p class="dim small-print">Turn it on from the popup. Each video plays to
+      the end, then the next post centers and plays; images wait the seconds
+      above. Full-screen one video yourself and the next posts stay full
+      screen (Esc stops that). Your own scrolling pauses everything for a few
+      seconds.</p>
 
       <h4>Privacy</h4>
       <label class="check"><input type="checkbox" id="s-blur"> Blur thumbnails until hover</label>

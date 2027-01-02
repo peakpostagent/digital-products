@@ -45,7 +45,8 @@ let state = {
   settings: {
     muteDefault: false, rememberVolume: true, volume: null, speed: null,
     loop: false, autoplayOff: false, pipButton: true,
-    autoScrollSpeed: 1,
+    imageDwellSec: 5,
+    fsCarry: true,
     revealSiteOptIn: true, blurThumbs: false
   }
 };
@@ -585,7 +586,8 @@ function syncSettingsUI() {
   $('s-pip').checked = !!state.settings.pipButton;
   $('s-blur').checked = !!state.settings.blurThumbs;
   $('s-reveal-optin').checked = !!state.settings.revealSiteOptIn;
-  $('s-scroll-speed').value = String(state.settings.autoScrollSpeed || 1);
+  $('s-image-dwell').value = String(state.settings.imageDwellSec || 5);
+  $('s-fs-carry').checked = state.settings.fsCarry !== false;
   const withCopies = items.filter((i) => i.offline);
   $('s-storage').textContent = withCopies.length
     ? `${withCopies.length} offline ${withCopies.length === 1 ? 'copy' : 'copies'} · ${(VaultFiles.usage(items) / 1048576).toFixed(1)} MB`
@@ -696,7 +698,8 @@ async function saveSettings() {
   state.settings.pipButton = $('s-pip').checked;
   state.settings.blurThumbs = $('s-blur').checked;
   state.settings.revealSiteOptIn = $('s-reveal-optin').checked;
-  state.settings.autoScrollSpeed = Number($('s-scroll-speed').value) || 1;
+  state.settings.imageDwellSec = Math.min(120, Math.max(1, Number($('s-image-dwell').value) || 5));
+  state.settings.fsCarry = $('s-fs-carry').checked;
   await chrome.storage.local.set({ vlSettings: state.settings });
   render();
 }
@@ -711,7 +714,7 @@ $('open-settings').addEventListener('click', async () => {
 $('settings-close').addEventListener('click', () => { $('settings').hidden = true; });
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').hidden = true; });
 
-for (const id of ['s-autoplay', 's-mute', 's-volume', 's-loop', 's-pip', 's-blur', 's-reveal-optin', 's-scroll-speed']) {
+for (const id of ['s-autoplay', 's-mute', 's-volume', 's-loop', 's-pip', 's-blur', 's-reveal-optin', 's-image-dwell', 's-fs-carry']) {
   $(id).addEventListener('change', saveSettings);
 }
 

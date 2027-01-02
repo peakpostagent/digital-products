@@ -17,7 +17,8 @@
     loop: false,
     autoplayOff: false,
     pipButton: true,
-    autoScrollSpeed: 1,   // px per frame: 1 slow, 2 medium, 4 fast
+    imageDwellSec: 5,     // auto-advance: seconds an image post stays centered
+    fsCarry: true,        // auto-advance: carry full screen to the next post
     revealSiteOptIn: true  // per-site opt-in for the reveal feature (x.com)
   };
   var revealSession = false; // storage.session flag, off by default each session
@@ -64,6 +65,20 @@
   var advMuted = null;          // sound carries over: muted stays muted,
   var advVolume = null;         // unmuted (and its volume) stays unmuted
   var advForcedMute = false;    // we muted it only to satisfy autoplay rules
+  var advFullscreen = false;    // the user watched the last video full screen
+
+  // Full-screen carry: a page may only ENTER full screen from a real click,
+  // but while it is already full screen a script may swap which element
+  // fills it. So the user full-screens once; each advance swaps the next
+  // post's media in. Esc ends the chain (fullscreenElement goes null).
+  document.addEventListener('fullscreenchange', function () {
+    var fs = document.fullscreenElement;
+    if (fs && advCurrent && (fs === advCurrent || fs.contains(advCurrent))) {
+      advFullscreen = true;
+    } else if (!fs) {
+      advFullscreen = false;
+    }
+  });
 
   function rememberAudio(el) {
     if (el && el.tagName === 'VIDEO') {
@@ -99,6 +114,14 @@
     clearAdvance();
     advCurrent = el;
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* ignore */ }
+    // Still full screen from the last post? Swap this one in — videos and
+    // images both, so the chain never breaks between them.
+    if (advFullscreen && settings.fsCarry !== false && document.fullscreenElement) {
+      try {
+        var fsReq = el.requestFullscreen();
+        if (fsReq && fsReq.catch) fsReq.catch(function () { /* centered playback instead */ });
+      } catch (e) { /* ignore */ }
+    }
     if (el.tagName === 'VIDEO') {
       el.loop = false; // the advance IS the loop
       if (advMuted !== null) {
