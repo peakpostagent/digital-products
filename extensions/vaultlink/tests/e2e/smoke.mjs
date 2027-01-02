@@ -274,6 +274,25 @@ try {
   const leaked = /@user1\/video|@user3\/video/.test(noAnchorInfo.url);
   check('no in-post anchor never borrows another post\'s link', !leaked, noAnchorInfo.url);
 
+  // Instagram-style feed: nearest anchor is a COMMENT permalink — the save
+  // must trim it back to the post itself.
+  await feedPage.setContent(`<!doctype html><body><div id="feed">
+    <div class="post"><a href="https://www.instagram.com/p/AAAAAAA/c/111/">c</a><video id="v1"></video></div>
+    <div class="post"><a href="https://www.instagram.com/p/BBBBBBB/c/222/">c</a><video id="v2"></video></div>
+  </div></body>`);
+  await feedPage.addScriptTag({ content: collectSrc + '\nwindow.__collect = collectPageInfo;' });
+  await feedPage.evaluate(`for (const [i, v] of document.querySelectorAll('video').entries()) {
+    Object.defineProperty(v, 'videoWidth', { value: 720 });
+    Object.defineProperty(v, 'videoHeight', { value: 1280 });
+    Object.defineProperty(v, 'readyState', { value: 4 });
+    Object.defineProperty(v, 'duration', { value: 10 });
+    Object.defineProperty(v, 'paused', { value: i !== 1 });
+    Object.defineProperty(v, 'currentTime', { value: i === 1 ? 6 : 0, writable: true });
+  }`);
+  const igInfo = await feedPage.evaluate(() => window.__collect());
+  check('comment permalink trimmed to the post',
+    igInfo.url === 'https://www.instagram.com/p/BBBBBBB/', igInfo.url);
+
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
 } finally {
   await ctx.close();

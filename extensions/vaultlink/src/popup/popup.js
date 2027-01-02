@@ -173,12 +173,19 @@ async function collectPageInfo() {
       /\/status\/\d{8,}/.test(href) ||
       /\/shorts\/[\w-]{5,}/.test(href) ||
       /\/photo\/\d/.test(href) ||
+      /\/p\/[\w-]{5,}/.test(href) ||
       /\/reels?\/[\w-]{5,}/.test(href);
+  }
+
+  // Instagram's nearest anchor is often a comment permalink
+  // (/p/POST/c/123/ or /reel/POST/c/123/) — trim it back to the post.
+  function trimToPost(href) {
+    return href.replace(/(\/(?:p|reel|reels)\/[\w-]{5,})\/c\/.*$/, '$1/');
   }
 
   // Only hunt for a permalink on a real multi-post feed. A page with a
   // single player (every ordinary watch page) already has the right URL.
-  if (vids.length > 1 && !/\/(video|photo|status|watch|shorts|reel|comments)s?[/?]/.test(location.pathname + '/')) {
+  if (vids.length > 1 && !/\/(video|photo|status|watch|shorts|reel|comments|p)s?[/?]/.test(location.pathname + '/')) {
     var node = vids[0];
     var tkId = null;
     var tkUser = null;
@@ -208,10 +215,10 @@ async function collectPageInfo() {
           if (um) tkUser = um[0];
         }
         var as = node.querySelectorAll(
-          'a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"], a[href*="/comments/"]');
+          'a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"], a[href*="/comments/"], a[href*="/p/"]');
         var hit = null;
         for (var k = 0; k < as.length && !hit; k++) {
-          if (postLike(as[k].href)) hit = as[k].href;
+          if (postLike(as[k].href)) hit = trimToPost(as[k].href);
         }
         if (hit) { pageUrl = hit; break; }
       }
