@@ -1,10 +1,35 @@
 // VaultLink library page. ES module — imports the shared libs.
 import '../lib/canon.js';
 import '../lib/db.js';
+import '../lib/vault-files.js';
 import '../lib/pin.js';
 
 const VaultDB = self.VaultDB;
 const VaultPin = self.VaultPin;
+const VaultFiles = self.VaultFiles;
+const VaultCrypto = self.VaultCrypto;
+
+// ---------- file key (offline-copy encryption) ----------
+// The raw AES key lives in chrome.storage.session while the library is
+// unlocked — it vanishes when the browser closes, like the unlock itself.
+async function getFileKey() {
+  try {
+    const r = await chrome.storage.session.get('vlKey');
+    return (r && r.vlKey) || null;
+  } catch (e) { return null; }
+}
+
+// Derive the file key from the PIN and keep it for this browser session.
+async function setFileKeyFromPin(pin) {
+  let { vlFileSalt } = await chrome.storage.local.get('vlFileSalt');
+  if (!vlFileSalt) {
+    vlFileSalt = VaultCrypto.newSaltHex();
+    await chrome.storage.local.set({ vlFileSalt });
+  }
+  const raw = await VaultCrypto.deriveRawKey(pin, vlFileSalt);
+  await chrome.storage.session.set({ vlKey: raw });
+  return raw;
+}
 
 // ---------- state ----------
 let items = [];
@@ -20,6 +45,7 @@ let state = {
   settings: {
     muteDefault: false, rememberVolume: true, volume: null, speed: null,
     loop: false, autoplayOff: false, pipButton: true,
+    autoScrollSpeed: 1,
     revealSiteOptIn: true, blurThumbs: false
   }
 };
@@ -64,6 +90,8 @@ async function tryUnlock() {
     if (res.ok) {
       // Fire-and-forget: a broken storage backend must not block unlocking.
       try { chrome.storage.session.set({ vlUnlocked: true }).catch(() => {}); } catch (e) { /* ignore */ }
+      // The PIN is in hand right now — derive the offline-copy file key.
+      try { await setFileKeyFromPin(pin); } catch (e) { /* copies stay locked */ }
       $('lock-screen').hidden = true;
       showApp();
       return;
@@ -105,6 +133,8 @@ $('reset-yes').addEventListener('click', async () => {
     try { localStorage.removeItem('vlPinMirror'); } catch (e) { /* ignore */ }
     try { chrome.storage.session.remove('vlUnlocked').catch(() => {}); } catch (e) { /* ignore */ }
     await withTimeout(VaultDB.wipeAll(), 8000).catch(() => {});
+    await withTimeout(VaultFiles.removeAll(), 8000).catch(() => {});
+    try { chrome.storage.session.remove('vlKey').catch(() => {}); } catch (e) { /* ignore */ }
     // Read back: if the record is still there, this profile's storage is
     // refusing writes and no in-page fix can help.
     const still = await withTimeout(chrome.storage.local.get('vlPin'), 5000);
@@ -291,7 +321,8 @@ function render() {
     t.textContent = item.title || item.url;
     const m = document.createElement('div');
     m.className = 'card-meta';
-    m.textContent = `${item.site} · ${new Date(item.addedAt).toLocaleDateString()}`;
+    m.textContent = `${item.offline ? '💾 ' : ''}${item.site} · ${new Date(item.addedAt).toLocaleDateString()}`;
+    if (item.offline) m.title = 'Offline copy stored';
     body.appendChild(t); body.appendChild(m);
     card.appendChild(body);
 
@@ -340,8 +371,132 @@ function openDrawer(item) {
   $('d-note').value = item.note || '';
   $('d-tags').value = (item.tags || []).join(', ');
   $('d-folder').value = item.folderId || '';
+  renderCopySection(item);
   $('drawer').hidden = false;
 }
+
+// ---------- offline copies ----------
+let playerUrl = null; // revoke the old object URL before making a new one
+
+function renderCopySection(item) {
+  const has = !!item.offline;
+  $('d-keep').hidden = has;
+  $('d-keep').disabled = !item.mediaUrl;
+  $('d-play').hidden = !has;
+  $('d-download').hidden = !has && !item.mediaUrl;
+  $('d-remove-copy').hidden = !has;
+  $('d-player').hidden = true;
+  $('d-viewer').hidden = true;
+  if (playerUrl) { URL.revokeObjectURL(playerUrl); playerUrl = null; }
+  $('d-player').removeAttribute('src');
+  if (has) {
+    const mb = (item.offline.bytes / 1048576).toFixed(1);
+    $('d-copy-status').textContent =
+      `Stored: ${mb} MB · ${item.offline.enc ? 'encrypted (PIN)' : 'not encrypted (no PIN set)'} · works offline`;
+  } else if (item.mediaUrl) {
+    $('d-copy-status').textContent = 'A direct media link was captured — a copy is possible.';
+  } else {
+    $('d-copy-status').textContent =
+      'No direct file on this save (the site streams in pieces). Open the post and save it again to retry.';
+  }
+}
+
+// Fetching another site's file from this page needs the optional host
+// permission — asked for once, on the first real use.
+async function fetchMedia(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.blob();
+  } catch (e) {
+    const granted = await chrome.permissions.request({
+      origins: ['<all_urls>'], permissions: ['unlimitedStorage']
+    }).catch(() => false);
+    if (!granted) throw new Error('permission declined');
+    const r2 = await fetch(url);
+    if (!r2.ok) throw new Error('HTTP ' + r2.status);
+    return await r2.blob();
+  }
+}
+
+function fileNameFor(item, mime) {
+  const ext = (mime || '').includes('image') ? (mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg')
+    : (mime || '').includes('video') ? (mime.split('/')[1] || 'mp4') : 'bin';
+  const base = (item.title || item.site || 'vaultlink').replace(/[^\w ,-]+/g, '').trim().slice(0, 60) || 'vaultlink';
+  return `${base}.${ext}`;
+}
+
+function triggerDownload(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+$('d-keep').addEventListener('click', async () => {
+  if (!drawerItem || !drawerItem.mediaUrl) return;
+  $('d-copy-status').textContent = 'Fetching…';
+  try {
+    const blob = await fetchMedia(drawerItem.mediaUrl);
+    const key = await getFileKey();
+    $('d-copy-status').textContent = key ? 'Encrypting…' : 'Storing…';
+    const meta = await VaultFiles.put(drawerItem.id, blob, key);
+    await VaultDB.updateItem(drawerItem.id, { offline: meta });
+    items = await VaultDB.listItems();
+    drawerItem = items.find((i) => i.id === drawerItem.id) || drawerItem;
+    renderCopySection(drawerItem);
+    render();
+  } catch (e) {
+    $('d-copy-status').textContent = 'Could not fetch the file: ' + (e && e.message ? e.message : e) +
+      '. Media links expire on some sites — open the post, save it again, then retry.';
+  }
+});
+
+$('d-play').addEventListener('click', async () => {
+  if (!drawerItem || !drawerItem.offline) return;
+  try {
+    const blob = await VaultFiles.get(drawerItem.id, drawerItem.offline, await getFileKey());
+    if (playerUrl) URL.revokeObjectURL(playerUrl);
+    playerUrl = URL.createObjectURL(blob);
+    if ((drawerItem.offline.mime || '').startsWith('image')) {
+      $('d-viewer').src = playerUrl;
+      $('d-viewer').hidden = false;
+    } else {
+      $('d-player').src = playerUrl;
+      $('d-player').hidden = false;
+      $('d-player').play().catch(() => {});
+    }
+  } catch (e) {
+    $('d-copy-status').textContent = String(e).includes('locked')
+      ? 'Locked: unlock the library with your PIN first (lock, then unlock).'
+      : 'Could not open this copy: ' + (e && e.message ? e.message : e);
+  }
+});
+
+$('d-download').addEventListener('click', async () => {
+  if (!drawerItem) return;
+  try {
+    const blob = drawerItem.offline
+      ? await VaultFiles.get(drawerItem.id, drawerItem.offline, await getFileKey())
+      : await fetchMedia(drawerItem.mediaUrl);
+    triggerDownload(blob, fileNameFor(drawerItem, drawerItem.offline ? drawerItem.offline.mime : blob.type));
+    $('d-copy-status').textContent = 'Downloaded (unprotected file).';
+  } catch (e) {
+    $('d-copy-status').textContent = 'Download failed: ' + (e && e.message ? e.message : e);
+  }
+});
+
+$('d-remove-copy').addEventListener('click', async () => {
+  if (!drawerItem || !drawerItem.offline) return;
+  await VaultFiles.remove(drawerItem.id);
+  await VaultDB.updateItem(drawerItem.id, { offline: null });
+  items = await VaultDB.listItems();
+  drawerItem = items.find((i) => i.id === drawerItem.id) || drawerItem;
+  renderCopySection(drawerItem);
+  render();
+});
 
 $('drawer-close').addEventListener('click', () => { $('drawer').hidden = true; });
 $('drawer').addEventListener('click', (e) => { if (e.target === $('drawer')) $('drawer').hidden = true; });
@@ -430,7 +585,108 @@ function syncSettingsUI() {
   $('s-pip').checked = !!state.settings.pipButton;
   $('s-blur').checked = !!state.settings.blurThumbs;
   $('s-reveal-optin').checked = !!state.settings.revealSiteOptIn;
+  $('s-scroll-speed').value = String(state.settings.autoScrollSpeed || 1);
+  const withCopies = items.filter((i) => i.offline);
+  $('s-storage').textContent = withCopies.length
+    ? `${withCopies.length} offline ${withCopies.length === 1 ? 'copy' : 'copies'} · ${(VaultFiles.usage(items) / 1048576).toFixed(1)} MB`
+    : 'No offline copies yet.';
+  $('s-export-all').disabled = withCopies.length === 0;
 }
+
+// ---------- backup / restore ----------
+// The backup file carries everything verbatim: records, folders, settings,
+// the PIN-verify record, the file salt, and the offline copies EXACTLY as
+// stored (so encrypted ones stay encrypted). Restoring puts it all back and
+// the same PIN keeps working after a reinstall.
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 32768) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+  }
+  return btoa(s);
+}
+function b64ToBuf(b64) {
+  const s = atob(b64);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out.buffer;
+}
+
+$('s-backup').addEventListener('click', async () => {
+  $('s-backup-msg').textContent = 'Building backup…';
+  try {
+    const st = await chrome.storage.local.get(['vlPin', 'vlFileSalt', 'vlSettings']);
+    const files = {};
+    for (const item of items) {
+      if (!item.offline) continue;
+      try { files[item.id] = bufToB64(await VaultFiles.getRaw(item.id)); } catch (e) { /* skip */ }
+    }
+    const backup = {
+      format: 'vaultlink-backup', version: 1, exportedAt: Date.now(),
+      pinRecord: st.vlPin || null, fileSalt: st.vlFileSalt || null,
+      settings: st.vlSettings || null,
+      items, folders, files
+    };
+    const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+    triggerDownload(blob, `vaultlink-backup-${new Date().toISOString().slice(0, 10)}.vaultlink`);
+    $('s-backup-msg').textContent = 'Backup saved to your downloads folder. Keep it somewhere safe.';
+  } catch (e) {
+    $('s-backup-msg').textContent = 'Backup failed: ' + (e && e.message ? e.message : e);
+  }
+});
+
+$('s-restore').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  $('s-backup-msg').textContent = 'Reading backup…';
+  try {
+    const backup = JSON.parse(await file.text());
+    if (backup.format !== 'vaultlink-backup') throw new Error('not a VaultLink backup file');
+    const count = (backup.items || []).length;
+    if (!confirm(`Restore ${count} item(s) from this backup? Existing items with the same link are kept, not duplicated.`)) return;
+    // Records first (skip canonical-URL duplicates), then files, then keys.
+    const existing = new Set(items.map((i) => i.canonUrl));
+    let restored = 0;
+    for (const item of backup.items || []) {
+      if (existing.has(item.canonUrl)) continue;
+      await VaultDB.addItem(item);
+      if (item.offline && backup.files && backup.files[item.id]) {
+        await VaultFiles.putRaw(item.id, b64ToBuf(backup.files[item.id]));
+      }
+      restored++;
+    }
+    const haveFolders = new Set(folders.map((f) => f.id));
+    for (const f of backup.folders || []) {
+      if (!haveFolders.has(f.id)) await VaultDB.putFolder(f);
+    }
+    // PIN + salt: only restore onto a PIN-less install, never overwrite one.
+    const st = await chrome.storage.local.get('vlPin');
+    if (!st.vlPin && backup.pinRecord) {
+      await chrome.storage.local.set({ vlPin: backup.pinRecord, vlFileSalt: backup.fileSalt });
+    }
+    $('s-backup-msg').textContent = `Restored ${restored} item(s). Reloading…`;
+    setTimeout(() => location.reload(), 1200);
+  } catch (err) {
+    $('s-backup-msg').textContent = 'Restore failed: ' + (err && err.message ? err.message : err);
+  }
+});
+
+$('s-export-all').addEventListener('click', async () => {
+  const withCopies = items.filter((i) => i.offline);
+  const key = await getFileKey();
+  let ok = 0;
+  for (const item of withCopies) {
+    try {
+      const blob = await VaultFiles.get(item.id, item.offline, key);
+      triggerDownload(blob, fileNameFor(item, item.offline.mime));
+      ok++;
+      await new Promise((r) => setTimeout(r, 600)); // let the browser keep up
+    } catch (e) { /* count only successes */ }
+  }
+  $('settings-msg').textContent = `Exported ${ok} of ${withCopies.length} copies to your downloads folder.`;
+});
 
 async function saveSettings() {
   state.settings.autoplayOff = $('s-autoplay').checked;
@@ -440,6 +696,7 @@ async function saveSettings() {
   state.settings.pipButton = $('s-pip').checked;
   state.settings.blurThumbs = $('s-blur').checked;
   state.settings.revealSiteOptIn = $('s-reveal-optin').checked;
+  state.settings.autoScrollSpeed = Number($('s-scroll-speed').value) || 1;
   await chrome.storage.local.set({ vlSettings: state.settings });
   render();
 }
@@ -454,7 +711,7 @@ $('open-settings').addEventListener('click', async () => {
 $('settings-close').addEventListener('click', () => { $('settings').hidden = true; });
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').hidden = true; });
 
-for (const id of ['s-autoplay', 's-mute', 's-volume', 's-loop', 's-pip', 's-blur', 's-reveal-optin']) {
+for (const id of ['s-autoplay', 's-mute', 's-volume', 's-loop', 's-pip', 's-blur', 's-reveal-optin', 's-scroll-speed']) {
   $(id).addEventListener('change', saveSettings);
 }
 
@@ -466,6 +723,13 @@ $('set-pin').addEventListener('click', async () => {
   }
   await VaultPin.setPin(pin);
   await chrome.storage.session.set({ vlUnlocked: true });
+  // Encrypt any offline copies stored before the PIN existed.
+  try {
+    const key = await setFileKeyFromPin(pin);
+    const patches = await VaultFiles.rekeyAll(items.filter((i) => i.offline && !i.offline.enc), null, key);
+    for (const p of patches) await VaultDB.updateItem(p.id, { offline: p.offline });
+    if (patches.length) items = await VaultDB.listItems();
+  } catch (e) { /* copies stay as they are */ }
   $('new-pin').value = '';
   $('pin-not-set').hidden = true;
   $('pin-set').hidden = false;
@@ -480,11 +744,19 @@ $('remove-pin').addEventListener('click', async () => {
       ? `Too many tries — wait ${Math.ceil(res.waitMs / 1000)}s.` : 'Wrong PIN.';
     return;
   }
+  // Decrypt offline copies back to plain before the key goes away.
+  try {
+    const key = await getFileKey() || await setFileKeyFromPin(pin);
+    const patches = await VaultFiles.rekeyAll(items.filter((i) => i.offline && i.offline.enc), key, null);
+    for (const p of patches) await VaultDB.updateItem(p.id, { offline: p.offline });
+    if (patches.length) items = await VaultDB.listItems();
+  } catch (e) { /* copies that fail to decrypt stay encrypted and unreadable */ }
   await VaultPin.clearPin();
+  try { await chrome.storage.session.remove('vlKey'); } catch (e) { /* ignore */ }
   $('old-pin').value = '';
   $('pin-not-set').hidden = false;
   $('pin-set').hidden = true;
-  $('settings-msg').textContent = 'PIN removed.';
+  $('settings-msg').textContent = 'PIN removed. Offline copies are stored unencrypted again.';
 });
 
 // ---------- boot ----------

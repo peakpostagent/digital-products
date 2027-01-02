@@ -210,3 +210,7 @@ select {
 }
 .card:hover .copy-link { opacity: 1; }
 .grid.list .copy-link { position: static; opacity: 1; margin-right: 8px; background: transparent; }
+
+/* restore-from-backup file label styled as a button */
+.file-btn { display: inline-block; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; margin-left: 8px; }
+.file-btn:hover { border-color: var(--dim); }

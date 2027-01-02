@@ -17,6 +17,7 @@
     loop: false,
     autoplayOff: false,
     pipButton: true,
+    autoScrollSpeed: 1,   // px per frame: 1 slow, 2 medium, 4 fast
     revealSiteOptIn: true  // per-site opt-in for the reveal feature (x.com)
   };
   var revealSession = false; // storage.session flag, off by default each session
@@ -26,8 +27,9 @@
       chrome.storage.local.get('vlSettings', function (r) {
         if (r && r.vlSettings) Object.assign(settings, r.vlSettings);
       });
-      chrome.storage.session.get('vlReveal', function (r) {
+      chrome.storage.session.get(['vlReveal', 'vlAutoScroll'], function (r) {
         revealSession = !!(r && r.vlReveal);
+        setAutoScroll(!!(r && r.vlAutoScroll));
       });
     } catch (e) {
       // storage.session not readable here on older Chrome — ask the SW.
@@ -44,7 +46,50 @@
     if (area === 'session' && changes.vlReveal) {
       revealSession = !!changes.vlReveal.newValue;
     }
+    if (area === 'session' && changes.vlAutoScroll) {
+      setAutoScroll(!!changes.vlAutoScroll.newValue);
+    }
   });
+
+  // ---------- auto-scroll (Pro) ----------
+  // Smooth hands-free timeline scrolling. The user's own input (wheel,
+  // touch, arrow keys) pauses it for a few seconds, then it resumes.
+  var autoScrollOn = false;
+  var autoScrollRaf = null;
+  var autoScrollPauseUntil = 0;
+  var autoScrollRemainder = 0;
+
+  function autoScrollStep() {
+    if (!autoScrollOn) { autoScrollRaf = null; return; }
+    if (Date.now() >= autoScrollPauseUntil) {
+      // speed setting is px per frame at 60fps: 1 slow, 2 medium, 4 fast
+      var px = (settings.autoScrollSpeed || 1) + autoScrollRemainder;
+      var whole = Math.floor(px);
+      autoScrollRemainder = px - whole;
+      if (whole > 0) window.scrollBy(0, whole);
+    }
+    autoScrollRaf = requestAnimationFrame(autoScrollStep);
+  }
+
+  function pauseAutoScroll() {
+    if (autoScrollOn) autoScrollPauseUntil = Date.now() + 3000;
+  }
+
+  function setAutoScroll(on) {
+    autoScrollOn = on;
+    if (on && !autoScrollRaf) {
+      autoScrollPauseUntil = 0;
+      autoScrollRaf = requestAnimationFrame(autoScrollStep);
+    }
+  }
+
+  window.addEventListener('wheel', pauseAutoScroll, { passive: true });
+  window.addEventListener('touchmove', pauseAutoScroll, { passive: true });
+  window.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(e.key) !== -1) {
+      pauseAutoScroll();
+    }
+  }, { passive: true });
 
   // ---------- save button ----------
   var STR = {
@@ -109,6 +154,8 @@
 
   function onSaveClick(el, btn, kind, thumbUrl) {
     btn.classList.add('vl-busy');
+    // Direct http(s) media source makes an offline copy possible later.
+    var mediaSrc = (el.currentSrc || el.src || '');
     captureThumb(thumbUrl).then(function (thumb) {
       chrome.runtime.sendMessage({
         action: 'vl-save',
@@ -116,7 +163,8 @@
           url: tweetUrlFor(el),
           title: tweetTitleFor(el),
           thumb: thumb,
-          kind: kind
+          kind: kind,
+          mediaUrl: /^https?:/.test(mediaSrc) ? mediaSrc : null
         }
       }, function (res) {
         btn.classList.remove('vl-busy');

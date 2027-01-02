@@ -69,3 +69,10 @@ footer a { color: var(--teal); text-decoration: none; font-weight: 600; }
 
 /* lock toggle in the header */
 #lock-state { cursor: pointer; margin-left: auto; font-size: 16px; user-select: none; }
+
+/* Pro badge (matches library) */
+.pro {
+  background: #14b8a6; color: #04221e; border-radius: 6px;
+  font-size: 10px; font-weight: 700; padding: 1px 6px;
+  vertical-align: middle; margin-left: 4px;
+}

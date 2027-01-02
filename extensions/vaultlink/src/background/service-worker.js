@@ -44,7 +44,8 @@ function saveItem(data) {
       tags: [],
       addedAt: Date.now(),
       thumb: data.thumb || null,
-      kind: data.kind || 'link'
+      kind: data.kind || 'link',
+      mediaUrl: data.mediaUrl || null
     };
     return VaultDB.addItem(item).then(function () { return { saved: true, item: item }; });
   });
@@ -66,8 +67,9 @@ chrome.contextMenus.onClicked.addListener(function (info, tab) {
     : info.menuItemId === 'vl-save-image' ? 'image'
     : 'link';
   // For a right-clicked video/image we save the PAGE url — that is what you
-  // reopen later; the media src alone usually expires or loses context.
-  saveItem({ url: url, title: tab && tab.title, kind: kind }).then(function (res) {
+  // reopen later — and keep the media src separately for offline copies.
+  var media = (kind !== 'link' && /^https?:/.test(info.srcUrl || '')) ? info.srcUrl : null;
+  saveItem({ url: url, title: tab && tab.title, kind: kind, mediaUrl: media }).then(function (res) {
     flashBadge(tab && tab.id, res.saved ? '✓' : '•', res.saved ? '#14b8a6' : '#64748b');
   });
 });

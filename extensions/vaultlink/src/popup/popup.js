@@ -62,6 +62,19 @@ document.getElementById('reveal-no').addEventListener('click', function () {
   revealConfirm.hidden = true;
 });
 
+// ---- auto-scroll toggle (session-scoped, like reveal) ----
+var scrollToggle = document.getElementById('scroll-toggle');
+chrome.storage.session.get('vlAutoScroll', function (r) {
+  scrollToggle.checked = !!(r && r.vlAutoScroll);
+});
+scrollToggle.addEventListener('change', function () {
+  if (scrollToggle.checked) {
+    chrome.storage.session.set({ vlAutoScroll: true });
+  } else {
+    chrome.storage.session.remove('vlAutoScroll');
+  }
+});
+
 // ---- save this video (works on any site via activeTab) ----
 async function collectPageInfo() {
   // Video sites scatter many <video> elements around one page (hover
@@ -232,11 +245,40 @@ async function collectPageInfo() {
     }
   }
 
+  // A direct http(s) media URL makes offline copies possible later. A
+  // blob: source usually means chunked streaming — but TikTok and
+  // Instagram keep a direct MP4 address in JSON embedded in the page
+  // (the same data dedicated downloaders read).
+  var mediaSrc = (vids[0] && vids[0].currentSrc) || '';
+  if (!/^https?:/.test(mediaSrc)) {
+    mediaSrc = '';
+    try {
+      if (location.hostname.indexOf('tiktok.com') !== -1) {
+        var tkData = document.getElementById('__UNIVERSAL_DATA_FOR_REHYDRATION__');
+        if (tkData) {
+          var scope = JSON.parse(tkData.textContent)['__DEFAULT_SCOPE__'] || {};
+          var detail = scope['webapp.video-detail'];
+          var play = detail && detail.itemInfo && detail.itemInfo.itemStruct &&
+            detail.itemInfo.itemStruct.video && detail.itemInfo.itemStruct.video.playAddr;
+          if (play) mediaSrc = play;
+        }
+      } else if (location.hostname.indexOf('instagram.com') !== -1 &&
+                 /\/(p|reel|reels)\//.test(location.pathname)) {
+        // Single-post pages embed video_versions in a JSON script blob.
+        var scripts = document.querySelectorAll('script[type="application/json"]');
+        for (var si = 0; si < scripts.length && !mediaSrc; si++) {
+          var mm = scripts[si].textContent.match(/"video_versions":\s*\[\s*\{[^}]*?"url":\s*"([^"]+)"/);
+          if (mm) mediaSrc = mm[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+        }
+      }
+    } catch (e) { mediaSrc = ''; }
+  }
   var info = {
     url: pageUrl,
     title: pageTitle,
     frame: frame,
-    poster: posterUrl
+    poster: posterUrl,
+    mediaUrl: /^https?:/.test(mediaSrc) ? mediaSrc : null
   };
   if (frame || !posterUrl) return info;
 
@@ -271,11 +313,13 @@ saveBtn.addEventListener('click', function () {
         var top = all[0] || { url: tab.url, title: tab.title, poster: null };
         var best = all.find(function (r) { return r.frame; }) ||
           all.find(function (r) { return r.poster; }) || top;
+        var withMedia = all.find(function (r) { return r.mediaUrl; });
         finishSave({
           url: top.url || tab.url,
           title: top.title || tab.title,
           frame: best.frame || null,
-          poster: best.poster || null
+          poster: best.poster || null,
+          mediaUrl: (withMedia && withMedia.mediaUrl) || null
         });
       }
     );
@@ -286,7 +330,7 @@ function finishSave(info) {
   var finish = function (thumb) {
     chrome.runtime.sendMessage({
       action: 'vl-save',
-      item: { url: info.url, title: info.title, thumb: thumb }
+      item: { url: info.url, title: info.title, thumb: thumb, mediaUrl: info.mediaUrl || null }
     }, function (res) {
       saveResult.hidden = false;
       if (res && res.saved) {

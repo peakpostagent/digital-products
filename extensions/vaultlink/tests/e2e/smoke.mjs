@@ -233,6 +233,47 @@ try {
   check('content script inert off x.com (no buttons, no page errors)',
     noButtons === 0 && errors.length === 0, errors[0] || '');
 
+  // 7b. Offline copies: store, read back, encrypt-at-rest, export bytes.
+  // Runs in the library page against OPFS with a tiny fake video via a
+  // data: URL (no host permission needed, so no permission dialog).
+  const offlineCheck = await page.evaluate(async () => {
+    const out = {};
+    const bytes = new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112, 105, 115, 111, 109, 42, 42]);
+    const b64 = btoa(String.fromCharCode(...bytes));
+    const item = {
+      id: crypto.randomUUID(), url: 'https://example.com/v/777', canonUrl: 'example.com/v/777',
+      title: 'offline test', site: 'example.com', note: '', folderId: null, tags: [],
+      addedAt: Date.now(), thumb: null, kind: 'video',
+      mediaUrl: 'data:video/mp4;base64,' + b64
+    };
+    await self.VaultDB.addItem(item);
+    // plain store (no PIN key)
+    const blob = await (await fetch(item.mediaUrl)).blob();
+    const metaPlain = await self.VaultFiles.put(item.id, blob, null);
+    out.plainMeta = metaPlain;
+    const back = await self.VaultFiles.get(item.id, metaPlain, null);
+    out.plainRoundtrip = [...new Uint8Array(await back.arrayBuffer())].join(',') === [...bytes].join(',');
+    // encrypted store
+    self.VaultCrypto.ITERATIONS = 1000;
+    const key = await self.VaultCrypto.deriveRawKey('2468', self.VaultCrypto.newSaltHex());
+    const metaEnc = await self.VaultFiles.put(item.id, blob, key);
+    out.encMeta = metaEnc;
+    const raw = await self.VaultFiles.getRaw(item.id);
+    out.encAtRest = [...new Uint8Array(raw)].join(',') !== [...bytes].join(',');
+    const dec = await self.VaultFiles.get(item.id, metaEnc, key);
+    out.encRoundtrip = [...new Uint8Array(await dec.arrayBuffer())].join(',') === [...bytes].join(',');
+    let lockedErr = null;
+    try { await self.VaultFiles.get(item.id, metaEnc, null); } catch (e) { lockedErr = String(e); }
+    out.lockedRefused = !!lockedErr;
+    await self.VaultFiles.remove(item.id);
+    await self.VaultDB.deleteItems([item.id]);
+    return out;
+  });
+  check('offline copy: plain roundtrip', offlineCheck.plainRoundtrip === true);
+  check('offline copy: encrypted at rest', offlineCheck.encAtRest === true);
+  check('offline copy: decrypts with the key', offlineCheck.encRoundtrip === true);
+  check('offline copy: refuses without the key', offlineCheck.lockedRefused === true);
+
   // 8. Permalink resolution on a synthetic feed (the TikTok "opens a random
   // link" bug): three posts, the MIDDLE one playing. The save must resolve
   // the middle post's own link — and never another post's.

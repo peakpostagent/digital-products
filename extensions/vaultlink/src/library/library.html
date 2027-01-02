@@ -90,7 +90,21 @@
         <button id="d-save" class="ghost small">Save changes</button>
         <button id="d-delete" class="danger small">Delete</button>
       </div>
-      <p class="dim small-print">Local copy that survives deletion — <span class="pro">Pro</span> (coming soon)</p>
+
+      <h4>Offline copy <span class="pro">Pro — free in this test build</span></h4>
+      <div class="drawer-actions">
+        <button id="d-keep" class="primary small">Keep offline copy</button>
+        <button id="d-play" class="ghost small" hidden>Play offline</button>
+        <button id="d-download" class="ghost small" hidden>Download to device</button>
+        <button id="d-remove-copy" class="ghost small" hidden>Remove copy</button>
+      </div>
+      <p id="d-copy-status" class="dim small-print"></p>
+      <video id="d-player" controls hidden style="width: 100%; border-radius: 10px; margin-top: 8px;"></video>
+      <img id="d-viewer" hidden style="width: 100%; border-radius: 10px; margin-top: 8px;" alt="">
+      <p class="dim small-print">The copy lives inside the extension's private
+      storage, works offline, and — with a PIN set — is encrypted, so it only
+      opens here after unlocking. "Download to device" saves a normal,
+      unprotected file.</p>
     </div>
   </div>
 
@@ -106,6 +120,36 @@
       <label class="check"><input type="checkbox" id="s-volume"> Remember my volume</label>
       <label class="check"><input type="checkbox" id="s-loop"> Loop videos</label>
       <label class="check"><input type="checkbox" id="s-pip"> Show picture-in-picture button</label>
+
+      <h4>Offline copies <span class="pro">Pro — free in this test build</span></h4>
+      <p class="dim small-print" id="s-storage">No offline copies yet.</p>
+      <button id="s-export-all" class="ghost small">Export all copies to files</button>
+      <p class="dim small-print">Exports every stored copy as a normal,
+      unprotected file — your way out with your videos if you ever stop
+      using VaultLink. The browser may ask to allow multiple downloads.</p>
+
+      <h4>Backup</h4>
+      <p class="dim small-print err"><strong>Removing the extension or
+      clearing browser data deletes the whole library.</strong> A backup file
+      is the safeguard: it holds your links, notes and offline copies
+      (encrypted exactly as stored), and restores with the same PIN after a
+      reinstall.</p>
+      <button id="s-backup" class="primary small">Back up library to a file</button>
+      <label class="ghost small file-btn">Restore from backup…
+        <input type="file" id="s-restore" accept=".vaultlink,application/json" hidden>
+      </label>
+      <p class="dim small-print" id="s-backup-msg"></p>
+
+      <h4>Auto-scroll on X <span class="pro">Pro — free in this test build</span></h4>
+      <label>Speed
+        <select id="s-scroll-speed">
+          <option value="1">Slow</option>
+          <option value="2">Medium</option>
+          <option value="4">Fast</option>
+        </select>
+      </label>
+      <p class="dim small-print">Turn it on per tab from the popup. Your own
+      scrolling pauses it for a few seconds.</p>
 
       <h4>Privacy</h4>
       <label class="check"><input type="checkbox" id="s-blur"> Blur thumbnails until hover</label>

@@ -102,6 +102,15 @@ var VaultDB = {
     });
   },
 
+  // Store a folder record exactly as given (backup restore keeps ids so
+  // restored items' folderId still points at the right folder).
+  putFolder: function (folder) {
+    return VaultDB.open().then(function (db) {
+      var tx = db.transaction('folders', 'readwrite');
+      return VaultDB._request(tx.objectStore('folders').put(folder));
+    }).then(function () { return folder; });
+  },
+
   addFolder: function (name) {
     var folder = { id: crypto.randomUUID(), name: name, createdAt: Date.now() };
     return VaultDB.open().then(function (db) {
