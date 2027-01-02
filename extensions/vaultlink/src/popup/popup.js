@@ -75,6 +75,19 @@ scrollToggle.addEventListener('change', function () {
   }
 });
 
+// ---- center autoplay toggle (session-scoped) ----
+var centerToggle = document.getElementById('centerplay-toggle');
+chrome.storage.session.get('vlCenterPlay', function (r) {
+  centerToggle.checked = !!(r && r.vlCenterPlay);
+});
+centerToggle.addEventListener('change', function () {
+  if (centerToggle.checked) {
+    chrome.storage.session.set({ vlCenterPlay: true });
+  } else {
+    chrome.storage.session.remove('vlCenterPlay');
+  }
+});
+
 // ---- save this video (works on any site via activeTab) ----
 async function collectPageInfo() {
   // Video sites scatter many <video> elements around one page (hover

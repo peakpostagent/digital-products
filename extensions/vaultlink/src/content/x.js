@@ -28,9 +28,10 @@
       chrome.storage.local.get('vlSettings', function (r) {
         if (r && r.vlSettings) Object.assign(settings, r.vlSettings);
       });
-      chrome.storage.session.get(['vlReveal', 'vlAutoScroll'], function (r) {
+      chrome.storage.session.get(['vlReveal', 'vlAutoScroll', 'vlCenterPlay'], function (r) {
         revealSession = !!(r && r.vlReveal);
         setAutoScroll(!!(r && r.vlAutoScroll));
+        centerPlayOn = !!(r && r.vlCenterPlay);
       });
     } catch (e) {
       // storage.session not readable here on older Chrome — ask the SW.
@@ -50,6 +51,10 @@
     if (area === 'session' && changes.vlAutoScroll) {
       setAutoScroll(!!changes.vlAutoScroll.newValue);
     }
+    if (area === 'session' && changes.vlCenterPlay) {
+      centerPlayOn = !!changes.vlCenterPlay.newValue;
+      if (centerPlayOn && !autoScrollOn) playCentered();
+    }
   });
 
   // ---------- auto-advance (Pro) ----------
@@ -66,6 +71,8 @@
   var advVolume = null;         // unmuted (and its volume) stays unmuted
   var advForcedMute = false;    // we muted it only to satisfy autoplay rules
   var advFullscreen = false;    // the user watched the last video full screen
+  var advTimeHandler = null;    // early-handoff listener (leave ~2s early)
+  var advPrev = null;           // the video being left; paused once the next plays
 
   // Full-screen carry: a page may only ENTER full screen from a real click,
   // but while it is already full screen a script may swap which element
@@ -73,7 +80,7 @@
   // post's media in. Esc ends the chain (fullscreenElement goes null).
   document.addEventListener('fullscreenchange', function () {
     var fs = document.fullscreenElement;
-    if (fs && advCurrent && (fs === advCurrent || fs.contains(advCurrent))) {
+    if (fs && (fs.tagName === 'VIDEO' || (fs.querySelector && fs.querySelector('video')))) {
       advFullscreen = true;
     } else if (!fs) {
       advFullscreen = false;
@@ -107,11 +114,27 @@
     if (advCurrent && advEndedHandler) {
       advCurrent.removeEventListener('ended', advEndedHandler);
     }
+    if (advCurrent && advTimeHandler) {
+      advCurrent.removeEventListener('timeupdate', advTimeHandler);
+    }
     advEndedHandler = null;
+    advTimeHandler = null;
+  }
+
+  // Pause the video we are leaving — once the next one is actually going,
+  // so the sound hands over instead of cutting to silence.
+  function releasePrev(except) {
+    if (advPrev && advPrev !== except) {
+      try { advPrev.pause(); } catch (e) { /* ignore */ }
+    }
+    advPrev = null;
   }
 
   function watch(el) {
     clearAdvance();
+    if (advCurrent && advCurrent !== el && advCurrent.tagName === 'VIDEO') {
+      advPrev = advCurrent; // keeps playing its last moments during the glide
+    }
     advCurrent = el;
     try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* ignore */ }
     // Still full screen from the last post? Swap this one in — videos and
@@ -119,7 +142,14 @@
     if (advFullscreen && settings.fsCarry !== false && document.fullscreenElement) {
       try {
         var fsReq = el.requestFullscreen();
-        if (fsReq && fsReq.catch) fsReq.catch(function () { /* centered playback instead */ });
+        if (fsReq && fsReq.catch) {
+          fsReq.catch(function () {
+            // The browser refused the swap: leave full screen rather than
+            // stay stuck on the finished video, and keep playing centered.
+            try { document.exitFullscreen(); } catch (e2) { /* ignore */ }
+            viewerClose();
+          });
+        }
       } catch (e) { /* ignore */ }
     }
     if (el.tagName === 'VIDEO') {
@@ -133,17 +163,31 @@
       el.dataset.vlUserPlayed = '1';
       advEndedHandler = function () {
         clearAdvance();
-        advTimer = setTimeout(advance, 700); // a beat before moving on
+        advance(); // no beat: X replays ended videos if given the chance
       };
       el.addEventListener('ended', advEndedHandler);
+      // Seamless handoff: leave ~2s before the end, so the glide to the next
+      // post overlaps the tail instead of a replay + silence gap.
+      advTimeHandler = function () {
+        if (advCurrent !== el || !autoScrollOn) return;
+        if (!isFinite(el.duration) || el.duration <= 4) return; // short clips just end
+        if (el.duration - el.currentTime <= 2) {
+          clearAdvance();
+          advance();
+        }
+      };
+      el.addEventListener('timeupdate', advTimeHandler);
       // Play once the smooth scroll has landed, and for the first few
       // seconds re-kick if the site's own player pauses an off-center video.
       var kicks = 0;
       var kick = function () {
         if (!autoScrollOn || advCurrent !== el) return;
         el.loop = false;
-        if (el.paused && !el.ended) {
+        var fsEl = document.fullscreenElement;
+        var foreignFs = fsEl && fsEl !== el && !fsEl.contains(el);
+        if (!foreignFs && el.paused && !el.ended) {
           var p = el.play();
+          if (p && p.then) p.then(function () { releasePrev(el); });
           if (p && p.catch) p.catch(function () {
             // The browser refuses unmuted autoplay sometimes — muted playback
             // beats a frozen feed, and the carried "unmuted" wish is kept.
@@ -151,9 +195,12 @@
               el.muted = true;
               advForcedMute = true;
               var q = el.play();
+              if (q && q.then) q.then(function () { releasePrev(el); });
               if (q && q.catch) q.catch(function () { /* stall timer moves on */ });
             }
           });
+        } else if (!foreignFs && !el.paused) {
+          releasePrev(el);
         }
         if (++kicks < 6) setTimeout(kick, 800);
       };
@@ -163,7 +210,8 @@
         ? el.duration * 1500 + 15000 : 120000;
       advTimer = setTimeout(advance, ms);
     } else {
-      // Image: hold it for the configured seconds.
+      // Image: the old video's tail plays through the glide, then quiet.
+      setTimeout(function () { if (advCurrent === el) releasePrev(null); }, 700);
       var dwell = Math.max(1, settings.imageDwellSec || 5) * 1000;
       advTimer = setTimeout(advance, dwell);
     }
@@ -172,6 +220,12 @@
   function advance() {
     if (!autoScrollOn) return;
     if (Date.now() < advPausedUntil) { advTimer = setTimeout(advance, 1000); return; }
+    // X's media viewer is open: its own stepper (below) drives the show.
+    if (viewerOpen()) {
+      scheduleViewerDwell();
+      advTimer = setTimeout(advance, 2500);
+      return;
+    }
     var posts = mediaPosts();
     var next = null;
     rememberAudio(advCurrent); // read mute/volume as the user left them
@@ -212,8 +266,168 @@
     autoScrollOn = on;
     clearAdvance();
     advCurrent = null;
-    if (on) advance();
+    advPrev = null;
+    if (on) {
+      sweepForeignLoops(); // a video already looping in X's player must end
+      advance();
+    }
   }
+
+  // ---------- auto-advance inside X's own players ----------
+  // X's media viewer and full-screen player use their own <video>, outside
+  // any article, and X loops short videos — so 'ended' would never fire
+  // there. While auto-advance is on: stop those videos looping, and when one
+  // ends, step X's viewer to its next item, or swap full screen over to the
+  // next timeline post.
+  var viewerTimer = null;
+
+  function inXLayer(el) {
+    var layers = document.getElementById('layers');
+    return !!(layers && layers.contains(el));
+  }
+
+  function viewerOpen() {
+    return !!document.querySelector('[data-testid="app-bar-close"]');
+  }
+
+  function viewerClose() {
+    var btn = document.querySelector('[data-testid="app-bar-close"], [aria-label="Close"]');
+    if (btn) { btn.click(); return true; }
+    return false;
+  }
+
+  // Step the viewer to its next item: the carousel arrow when there is one,
+  // otherwise scroll the viewer's own list down one screen (the vertical
+  // video feed), which snaps to — and plays — the next video.
+  function viewerStep(fromEl) {
+    var btn = document.querySelector(
+      '[data-testid="Carousel-NavRight"], [aria-label="Next slide"], [aria-label="Next"]');
+    if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
+      btn.click();
+      return true;
+    }
+    var layers = document.getElementById('layers');
+    var node = fromEl || (layers && layers.querySelector('video'));
+    while (node && node !== document.body) {
+      if (node.scrollHeight > node.clientHeight + 50) {
+        node.scrollBy({ top: node.clientHeight, behavior: 'smooth' });
+        return true;
+      }
+      node = node.parentElement || (node.getRootNode && node.getRootNode().host) || null;
+    }
+    return false;
+  }
+
+  // After a step, an image item plays nothing: hold it for the image dwell,
+  // then step again — or leave the viewer and carry on down the timeline.
+  function scheduleViewerDwell() {
+    if (viewerTimer) return;
+    viewerTimer = setTimeout(function () {
+      viewerTimer = null;
+      if (!autoScrollOn || !viewerOpen()) return;
+      var layers = document.getElementById('layers');
+      var playing = false;
+      if (layers) {
+        layers.querySelectorAll('video').forEach(function (v) {
+          v.loop = false;
+          if (!v.paused && !v.ended) playing = true;
+        });
+      }
+      if (playing) { scheduleViewerDwell(); return; }
+      if (viewerStep(null)) { scheduleViewerDwell(); return; }
+      if (viewerClose()) { clearAdvance(); advTimer = setTimeout(advance, 700); }
+    }, Math.max(1, settings.imageDwellSec || 5) * 1000);
+  }
+
+  function sweepForeignLoops() {
+    var layers = document.getElementById('layers');
+    if (layers) layers.querySelectorAll('video').forEach(function (v) { v.loop = false; });
+    var fs = document.fullscreenElement;
+    if (fs) {
+      if (fs.tagName === 'VIDEO') fs.loop = false;
+      else if (fs.querySelectorAll) fs.querySelectorAll('video').forEach(function (v) { v.loop = false; });
+    }
+  }
+
+  // Media events don't bubble, but capture listeners on the document still
+  // see every video on the page — X's players included.
+  document.addEventListener('play', function (e) {
+    if (!autoScrollOn) return;
+    var v = e.target;
+    if (!v || v.tagName !== 'VIDEO' || v === advCurrent) return;
+    var fs = document.fullscreenElement;
+    if (inXLayer(v) || (fs && (fs === v || fs.contains(v)))) {
+      v.loop = false; // the advance needs 'ended' to fire
+      if (viewerTimer) { clearTimeout(viewerTimer); viewerTimer = null; }
+    }
+  }, true);
+
+  document.addEventListener('ended', function (e) {
+    if (!autoScrollOn) return;
+    var v = e.target;
+    if (!v || v.tagName !== 'VIDEO' || v === advCurrent) return;
+    var fs = document.fullscreenElement;
+    var inFs = fs && (fs === v || fs.contains(v));
+    if (!inXLayer(v) && !inFs) return;
+    rememberAudio(v);
+    // The viewer has a next item? Step to it and stay in the viewer.
+    if (viewerStep(v)) { scheduleViewerDwell(); return; }
+    if (inFs) {
+      // Bare full-screen video with nothing next inside it: swap the
+      // timeline's next post into the full screen.
+      advFullscreen = true;
+      clearAdvance();
+      advTimer = setTimeout(advance, 300);
+      return;
+    }
+    if (viewerClose()) { clearAdvance(); advTimer = setTimeout(advance, 700); }
+  }, true);
+
+  // ---------- center autoplay (Pro) ----------
+  // While you scroll yourself (auto-advance off), the video nearest the
+  // middle of the screen starts playing; others pause so sound never doubles.
+  var centerPlayOn = false;
+  var centerTimer = null;
+
+  function playCentered() {
+    var posts = mediaPosts();
+    var mid = window.innerHeight / 2;
+    var best = null;
+    var bestD = Infinity;
+    posts.forEach(function (m) {
+      if (m.tagName !== 'VIDEO') return;
+      var r = m.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      var d = Math.abs((r.top + r.bottom) / 2 - mid);
+      if (d < bestD) { bestD = d; best = m; }
+    });
+    if (!best) return;
+    posts.forEach(function (m) {
+      if (m.tagName === 'VIDEO' && m !== best && !m.paused) { try { m.pause(); } catch (e) { /* ignore */ } }
+    });
+    if (best.paused && !best.ended) {
+      best.dataset.vlUserPlayed = '1';
+      if (advMuted !== null) {
+        best.muted = advMuted;
+        if (advVolume !== null) best.volume = advVolume;
+      }
+      var p = best.play();
+      if (p && p.catch) p.catch(function () {
+        if (!best.muted) {
+          best.muted = true;
+          advForcedMute = true;
+          var q = best.play();
+          if (q && q.catch) q.catch(function () { /* blocked */ });
+        }
+      });
+    }
+  }
+
+  window.addEventListener('scroll', function () {
+    if (!centerPlayOn || autoScrollOn) return;
+    if (centerTimer) clearTimeout(centerTimer);
+    centerTimer = setTimeout(playCentered, 250); // once the scroll settles
+  }, { passive: true });
 
   window.addEventListener('wheel', pauseAutoScroll, { passive: true });
   window.addEventListener('touchmove', pauseAutoScroll, { passive: true });

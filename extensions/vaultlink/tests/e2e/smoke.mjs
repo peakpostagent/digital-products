@@ -379,6 +379,34 @@ try {
     advSeq.carried.muted === false && Math.abs(advSeq.carried.volume - 0.6) < 0.01,
     JSON.stringify(advSeq.carried));
 
+  // 9b. X's media viewer: a looping viewer video gets its loop cleared so it
+  // can end, and on ended the engine clicks the viewer's next arrow.
+  const viewerSeq = await feedPage.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    window.__setAdv(true);
+    const layers = document.createElement('div');
+    layers.id = 'layers';
+    const lv = document.createElement('video');
+    lv.loop = true;
+    const btn = document.createElement('button');
+    btn.setAttribute('data-testid', 'Carousel-NavRight');
+    let clicks = 0;
+    btn.addEventListener('click', () => clicks++);
+    layers.append(lv, btn);
+    document.body.appendChild(layers);
+    lv.dispatchEvent(new Event('play'));   // engine must clear the loop
+    const loopCleared = lv.loop === false;
+    lv.dispatchEvent(new Event('ended'));  // engine must step the viewer
+    await wait(150);
+    window.__setAdv(false);
+    layers.remove();
+    return { loopCleared, clicks };
+  });
+  check('viewer: loop cleared so the video can end', viewerSeq.loopCleared === true,
+    JSON.stringify(viewerSeq));
+  check('viewer: ended steps to the next item', viewerSeq.clicks === 1,
+    JSON.stringify(viewerSeq));
+
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
 } finally {
   await ctx.close();
