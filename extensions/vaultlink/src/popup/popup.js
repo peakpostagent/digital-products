@@ -163,8 +163,25 @@ async function collectPageInfo() {
   // to find the post's own permalink.
   var pageUrl = location.href;
   var pageTitle = document.title;
-  if (vids[0] && !/\/(video|photo|status|watch|shorts|reel|comments)s?[/?]/.test(location.pathname + '/')) {
+
+  // Accept only links that point at one specific post — never a section
+  // or browse page (Pornhub's nav "/video" link made saves open the
+  // site's main page).
+  function postLike(href) {
+    return /\/video\/\d{5,}/.test(href) ||
+      /\/comments\/[a-z0-9]{4,}/i.test(href) ||
+      /\/status\/\d{8,}/.test(href) ||
+      /\/shorts\/[\w-]{5,}/.test(href) ||
+      /\/photo\/\d/.test(href) ||
+      /\/reels?\/[\w-]{5,}/.test(href);
+  }
+
+  // Only hunt for a permalink on a real multi-post feed. A page with a
+  // single player (every ordinary watch page) already has the right URL.
+  if (vids.length > 1 && !/\/(video|photo|status|watch|shorts|reel|comments)s?[/?]/.test(location.pathname + '/')) {
     var node = vids[0];
+    var tkId = null;
+    var tkUser = null;
     for (var up = 0; node && up < 20; up++) {
       // Reddit posts carry their link and title as attributes.
       if (node.getAttribute) {
@@ -175,10 +192,36 @@ async function collectPageInfo() {
           break;
         }
       }
-      var a = node.querySelector && node.querySelector(
-        'a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"], a[href*="/comments/"]');
-      if (a && a.href) { pageUrl = a.href; break; }
+      // TikTok wrappers carry the 19-digit video id in their element id.
+      if (!tkId && node.id) {
+        var idm = String(node.id).match(/(\d{15,})/);
+        if (idm) tkId = idm[1];
+      }
+      // Stop at any container that holds other posts' videos too: an anchor
+      // found there would be some OTHER video's permalink (a save that
+      // reopens as a random video).
+      if (node.querySelectorAll && node.querySelectorAll('video').length > 1) break;
+      if (node.querySelector) {
+        if (!tkUser) {
+          var ua = node.querySelector('a[href*="/@"]');
+          var um = ua && (ua.getAttribute('href') || '').match(/@[A-Za-z0-9_.-]+/);
+          if (um) tkUser = um[0];
+        }
+        var as = node.querySelectorAll(
+          'a[href*="/video/"], a[href*="/photo/"], a[href*="/shorts/"], a[href*="/reel"], a[href*="/comments/"]');
+        var hit = null;
+        for (var k = 0; k < as.length && !hit; k++) {
+          if (postLike(as[k].href)) hit = as[k].href;
+        }
+        if (hit) { pageUrl = hit; break; }
+      }
       node = climb(node);
+    }
+    // No anchor inside the post itself (TikTok FYP): build the permalink
+    // from the wrapper's video id + the post's author link.
+    if (pageUrl === location.href && tkId && tkUser &&
+        location.hostname.indexOf('tiktok.com') !== -1) {
+      pageUrl = 'https://www.tiktok.com/' + tkUser + '/video/' + tkId;
     }
   }
 

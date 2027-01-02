@@ -9,7 +9,7 @@
 // Borrows Playwright from the browser MCP.
 
 import { createRequire } from 'node:module';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -232,6 +232,47 @@ try {
   const noButtons = await plain.evaluate(() => document.querySelectorAll('.vl-btn').length);
   check('content script inert off x.com (no buttons, no page errors)',
     noButtons === 0 && errors.length === 0, errors[0] || '');
+
+  // 8. Permalink resolution on a synthetic feed (the TikTok "opens a random
+  // link" bug): three posts, the MIDDLE one playing. The save must resolve
+  // the middle post's own link — and never another post's.
+  const popupSrc = readFileSync(path.resolve(EXT, 'popup/popup.js'), 'utf8');
+  const fnStart = popupSrc.indexOf('async function collectPageInfo');
+  const fnEnd = popupSrc.indexOf('saveBtn.addEventListener');
+  const collectSrc = popupSrc.slice(fnStart, fnEnd);
+  const feedPage = await ctx.newPage();
+  const FEED_HTML = (withAnchors) => `<!doctype html><body><div id="feed">
+    ${[1, 2, 3].map((n) => `
+      <div class="post" id="xgwrapper-0-111111111111111111${n}">
+        ${withAnchors ? `<a href="https://www.tiktok.com/@user${n}/video/111111111111111111${n}">link</a>` : ''}
+        <a href="https://www.tiktok.com/@user${n}">@user${n}</a>
+        <video id="v${n}"></video>
+      </div>`).join('')}
+  </div></body>`;
+
+  const fakeReady = `for (const [i, v] of document.querySelectorAll('video').entries()) {
+    Object.defineProperty(v, 'videoWidth', { value: 720 });
+    Object.defineProperty(v, 'videoHeight', { value: 1280 });
+    Object.defineProperty(v, 'readyState', { value: 4 });
+    Object.defineProperty(v, 'duration', { value: 10 });
+    // Only the middle video is "being watched".
+    Object.defineProperty(v, 'paused', { value: i !== 1 });
+    Object.defineProperty(v, 'currentTime', { value: i === 1 ? 6 : 0, writable: true });
+  }`;
+
+  await feedPage.setContent(FEED_HTML(true));
+  await feedPage.addScriptTag({ content: collectSrc + '\nwindow.__collect = collectPageInfo;' });
+  await feedPage.evaluate(fakeReady);
+  const feedInfo = await feedPage.evaluate(() => window.__collect());
+  check('feed save resolves the PLAYING post\'s link',
+    feedInfo.url === 'https://www.tiktok.com/@user2/video/1111111111111111112', feedInfo.url);
+
+  await feedPage.setContent(FEED_HTML(false));
+  await feedPage.addScriptTag({ content: collectSrc + '\nwindow.__collect = collectPageInfo;' });
+  await feedPage.evaluate(fakeReady);
+  const noAnchorInfo = await feedPage.evaluate(() => window.__collect());
+  const leaked = /@user1\/video|@user3\/video/.test(noAnchorInfo.url);
+  check('no in-post anchor never borrows another post\'s link', !leaked, noAnchorInfo.url);
 
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
 } finally {
