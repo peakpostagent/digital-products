@@ -63,11 +63,16 @@
   var advEndedHandler = null;
   var advMuted = null;          // sound carries over: muted stays muted,
   var advVolume = null;         // unmuted (and its volume) stays unmuted
+  var advForcedMute = false;    // we muted it only to satisfy autoplay rules
 
   function rememberAudio(el) {
     if (el && el.tagName === 'VIDEO') {
-      advMuted = el.muted;
-      advVolume = el.volume;
+      if (!(advForcedMute && el.muted)) {
+        // A mute we forced isn't the user's wish — keep carrying "unmuted".
+        advMuted = el.muted;
+        advVolume = el.volume;
+      }
+      advForcedMute = false;
     }
   }
 
@@ -100,13 +105,36 @@
         el.muted = advMuted;
         if (advVolume !== null) el.volume = advVolume;
       }
-      var p = el.play();
-      if (p && p.catch) p.catch(function () { /* X will start it on center */ });
+      // Advancing onto a video counts as the user starting it — without this
+      // the "Turn off autoplay" stopper pauses the very play we just asked for.
+      el.dataset.vlUserPlayed = '1';
       advEndedHandler = function () {
         clearAdvance();
         advTimer = setTimeout(advance, 700); // a beat before moving on
       };
       el.addEventListener('ended', advEndedHandler);
+      // Play once the smooth scroll has landed, and for the first few
+      // seconds re-kick if the site's own player pauses an off-center video.
+      var kicks = 0;
+      var kick = function () {
+        if (!autoScrollOn || advCurrent !== el) return;
+        el.loop = false;
+        if (el.paused && !el.ended) {
+          var p = el.play();
+          if (p && p.catch) p.catch(function () {
+            // The browser refuses unmuted autoplay sometimes — muted playback
+            // beats a frozen feed, and the carried "unmuted" wish is kept.
+            if (!el.muted) {
+              el.muted = true;
+              advForcedMute = true;
+              var q = el.play();
+              if (q && q.catch) q.catch(function () { /* stall timer moves on */ });
+            }
+          });
+        }
+        if (++kicks < 6) setTimeout(kick, 800);
+      };
+      setTimeout(kick, 500);
       // Stall safety: if 'ended' never comes, move on anyway.
       var ms = (isFinite(el.duration) && el.duration > 0)
         ? el.duration * 1500 + 15000 : 120000;
