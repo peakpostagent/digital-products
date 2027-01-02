@@ -23,20 +23,22 @@
   };
   var revealSession = false; // storage.session flag, off by default each session
 
+  function applyFlags(r) {
+    revealSession = !!(r && r.vlReveal);
+    setAutoScroll(!!(r && r.vlAutoScroll));
+    centerPlayOn = !!(r && r.vlCenterPlay);
+  }
+
   function loadSettings() {
+    chrome.storage.local.get('vlSettings', function (r) {
+      if (r && r.vlSettings) Object.assign(settings, r.vlSettings);
+    });
     try {
-      chrome.storage.local.get('vlSettings', function (r) {
-        if (r && r.vlSettings) Object.assign(settings, r.vlSettings);
-      });
-      chrome.storage.session.get(['vlReveal', 'vlAutoScroll', 'vlCenterPlay'], function (r) {
-        revealSession = !!(r && r.vlReveal);
-        setAutoScroll(!!(r && r.vlAutoScroll));
-        centerPlayOn = !!(r && r.vlCenterPlay);
-      });
+      chrome.storage.session.get(['vlReveal', 'vlAutoScroll', 'vlCenterPlay'], applyFlags);
     } catch (e) {
-      // storage.session not readable here on older Chrome — ask the SW.
-      chrome.runtime.sendMessage({ action: 'vl-get-reveal' }, function (res) {
-        if (res) revealSession = !!res.reveal;
+      // storage.session not readable here (Firefox, older Chrome) — ask the SW.
+      chrome.runtime.sendMessage({ action: 'vl-get-flags' }, function (res) {
+        if (res) applyFlags(res);
       });
     }
   }
@@ -53,6 +55,19 @@
     }
     if (area === 'session' && changes.vlCenterPlay) {
       centerPlayOn = !!changes.vlCenterPlay.newValue;
+      if (centerPlayOn && !autoScrollOn) playCentered();
+    }
+  });
+
+  // Firefox: content scripts never see storage.onChanged for the session
+  // area, so the background pushes flag changes here. Guarded so Chrome,
+  // which also gets the storage events above, doesn't apply them twice.
+  chrome.runtime.onMessage.addListener(function (msg) {
+    if (!msg || msg.action !== 'vl-flags-changed') return;
+    revealSession = !!msg.vlReveal;
+    if (!!msg.vlAutoScroll !== autoScrollOn) setAutoScroll(!!msg.vlAutoScroll);
+    if (!!msg.vlCenterPlay !== centerPlayOn) {
+      centerPlayOn = !!msg.vlCenterPlay;
       if (centerPlayOn && !autoScrollOn) playCentered();
     }
   });

@@ -2,11 +2,17 @@
 // popup, right-click), panic key, session storage access for the content
 // script's reveal toggle.
 
-importScripts('../lib/canon.js', '../lib/db.js');
+// Firefox runs this file as an event page with the libs preloaded via
+// background.scripts, so importScripts only exists in Chrome's worker.
+if (typeof importScripts === 'function') {
+  importScripts('../lib/canon.js', '../lib/db.js');
+}
 
 // Let the content script read the session-scoped reveal flag.
-chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' })
-  .catch(function () { /* older Chrome: content falls back to messaging */ });
+if (chrome.storage.session && chrome.storage.session.setAccessLevel) {
+  chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' })
+    .catch(function () { /* content falls back to messaging */ });
+}
 
 chrome.runtime.onInstalled.addListener(function () {
   chrome.contextMenus.removeAll(function () {
@@ -86,6 +92,15 @@ chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return true;
   }
 
+  if (msg.action === 'vl-get-flags') {
+    // Firefox content scripts can't read storage.session at all, so the
+    // content script asks here for every session-scoped toggle at once.
+    chrome.storage.session.get(['vlReveal', 'vlAutoScroll', 'vlCenterPlay']).then(function (r) {
+      sendResponse(r || {});
+    });
+    return true;
+  }
+
   if (msg.action === 'vl-get-reveal') {
     // Fallback for content scripts on Chrome versions without
     // storage.session access-level support.
@@ -109,6 +124,26 @@ chrome.commands.onCommand.addListener(function (command) {
       if (t.url && t.url.indexOf(libraryUrl) === 0 && !t.active) {
         chrome.tabs.remove(t.id);
       }
+    });
+  });
+});
+
+// Push session-flag changes to x.com tabs. Firefox content scripts never
+// receive storage.onChanged events for the session area, so the toggles in
+// the popup would otherwise have no effect there until a page reload.
+chrome.storage.onChanged.addListener(function (changes, area) {
+  if (area !== 'session') return;
+  if (!changes.vlReveal && !changes.vlAutoScroll && !changes.vlCenterPlay) return;
+  chrome.storage.session.get(['vlReveal', 'vlAutoScroll', 'vlCenterPlay']).then(function (r) {
+    chrome.tabs.query({ url: ['*://x.com/*', '*://twitter.com/*'] }, function (tabs) {
+      (tabs || []).forEach(function (t) {
+        chrome.tabs.sendMessage(t.id, {
+          action: 'vl-flags-changed',
+          vlReveal: !!r.vlReveal,
+          vlAutoScroll: !!r.vlAutoScroll,
+          vlCenterPlay: !!r.vlCenterPlay
+        }, function () { void chrome.runtime.lastError; });
+      });
     });
   });
 });
