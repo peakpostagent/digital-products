@@ -334,6 +334,51 @@ try {
   check('comment permalink trimmed to the post',
     igInfo.url === 'https://www.instagram.com/p/BBBBBBB/', igInfo.url);
 
+  // 9. Auto-advance engine: lift the functions out of x.js and run them on a
+  // synthetic 3-post feed — video ends → next post centers and plays; an
+  // image holds for the dwell time, then advances.
+  const xSrc = readFileSync(path.resolve(EXT, 'content/x.js'), 'utf8');
+  const advSrc = xSrc.slice(
+    xSrc.indexOf('// ---------- auto-advance (Pro) ----------'),
+    xSrc.indexOf("window.addEventListener('wheel'"));
+  await feedPage.setContent(`<body style="margin:0">
+    <article style="display:block;height:800px"><video id="v1"></video></article>
+    <article style="display:block;height:800px"><video id="v2"></video></article>
+    <article style="display:block;height:800px">
+      <div data-testid="tweetPhoto"><img id="im1" alt=""></div>
+    </article>
+  </body>`);
+  await feedPage.addScriptTag({ content:
+    'var settings = { imageDwellSec: 0.3 };\n' + advSrc +
+    `\nwindow.__centered = [];
+     Element.prototype.scrollIntoView = function () { window.__centered.push(this.id); };
+     HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+     window.__setAdv = setAutoScroll;` });
+  const advSeq = await feedPage.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const v1 = document.getElementById('v1');
+    const v2 = document.getElementById('v2');
+    v1.muted = true; // X starts timeline videos muted
+    window.__setAdv(true);
+    await wait(300); // engine picks the post nearest the screen middle
+    v1.muted = false; // the user unmutes while watching
+    v1.volume = 0.6;
+    v1.dispatchEvent(new Event('ended'));
+    await wait(1200); // 700ms beat, then the next post
+    const carried = { muted: v2.muted, volume: v2.volume };
+    v2.dispatchEvent(new Event('ended'));
+    await wait(1200);
+    await wait(600);  // image dwell (0.3s) passes → engine moves past it
+    window.__setAdv(false);
+    return { seq: window.__centered, carried };
+  });
+  check('auto-advance: starts on the first video', advSeq.seq[0] === 'v1', advSeq.seq.join(','));
+  check('auto-advance: video end moves to the next video', advSeq.seq[1] === 'v2', advSeq.seq.join(','));
+  check('auto-advance: then centers the image post', advSeq.seq[2] === 'im1', advSeq.seq.join(','));
+  check('auto-advance: unmuted state carries to the next video',
+    advSeq.carried.muted === false && Math.abs(advSeq.carried.volume - 0.6) < 0.01,
+    JSON.stringify(advSeq.carried));
+
   console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
 } finally {
   await ctx.close();

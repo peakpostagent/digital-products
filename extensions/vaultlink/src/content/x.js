@@ -51,36 +51,117 @@
     }
   });
 
-  // ---------- auto-scroll (Pro) ----------
-  // Smooth hands-free timeline scrolling. The user's own input (wheel,
-  // touch, arrow keys) pauses it for a few seconds, then it resumes.
+  // ---------- auto-advance (Pro) ----------
+  // Hands-free timeline: center a post's media, play a video to the end
+  // (or hold an image for the configured seconds), then glide to the next
+  // post and repeat. The user's own input pauses it, then it re-syncs to
+  // whatever is nearest the middle of the screen.
   var autoScrollOn = false;
-  var autoScrollRaf = null;
-  var autoScrollPauseUntil = 0;
-  var autoScrollRemainder = 0;
+  var advCurrent = null;        // the media element being watched
+  var advTimer = null;          // dwell / stall / resume timer
+  var advPausedUntil = 0;
+  var advEndedHandler = null;
+  var advMuted = null;          // sound carries over: muted stays muted,
+  var advVolume = null;         // unmuted (and its volume) stays unmuted
 
-  function autoScrollStep() {
-    if (!autoScrollOn) { autoScrollRaf = null; return; }
-    if (Date.now() >= autoScrollPauseUntil) {
-      // speed setting is px per frame at 60fps: 1 slow, 2 medium, 4 fast
-      var px = (settings.autoScrollSpeed || 1) + autoScrollRemainder;
-      var whole = Math.floor(px);
-      autoScrollRemainder = px - whole;
-      if (whole > 0) window.scrollBy(0, whole);
+  function rememberAudio(el) {
+    if (el && el.tagName === 'VIDEO') {
+      advMuted = el.muted;
+      advVolume = el.volume;
     }
-    autoScrollRaf = requestAnimationFrame(autoScrollStep);
+  }
+
+  // Every post's primary media element, in page order.
+  function mediaPosts() {
+    var out = [];
+    document.querySelectorAll('article').forEach(function (a) {
+      var v = a.querySelector('video');
+      var img = v ? null : a.querySelector('[data-testid="tweetPhoto"] img');
+      if (v || img) out.push(v || img);
+    });
+    return out;
+  }
+
+  function clearAdvance() {
+    if (advTimer) { clearTimeout(advTimer); advTimer = null; }
+    if (advCurrent && advEndedHandler) {
+      advCurrent.removeEventListener('ended', advEndedHandler);
+    }
+    advEndedHandler = null;
+  }
+
+  function watch(el) {
+    clearAdvance();
+    advCurrent = el;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { /* ignore */ }
+    if (el.tagName === 'VIDEO') {
+      el.loop = false; // the advance IS the loop
+      if (advMuted !== null) {
+        el.muted = advMuted;
+        if (advVolume !== null) el.volume = advVolume;
+      }
+      var p = el.play();
+      if (p && p.catch) p.catch(function () { /* X will start it on center */ });
+      advEndedHandler = function () {
+        clearAdvance();
+        advTimer = setTimeout(advance, 700); // a beat before moving on
+      };
+      el.addEventListener('ended', advEndedHandler);
+      // Stall safety: if 'ended' never comes, move on anyway.
+      var ms = (isFinite(el.duration) && el.duration > 0)
+        ? el.duration * 1500 + 15000 : 120000;
+      advTimer = setTimeout(advance, ms);
+    } else {
+      // Image: hold it for the configured seconds.
+      var dwell = Math.max(1, settings.imageDwellSec || 5) * 1000;
+      advTimer = setTimeout(advance, dwell);
+    }
+  }
+
+  function advance() {
+    if (!autoScrollOn) return;
+    if (Date.now() < advPausedUntil) { advTimer = setTimeout(advance, 1000); return; }
+    var posts = mediaPosts();
+    var next = null;
+    rememberAudio(advCurrent); // read mute/volume as the user left them
+    if (advCurrent && document.contains(advCurrent)) {
+      // the next media post below the one just finished
+      var curTop = advCurrent.getBoundingClientRect().top;
+      for (var i = 0; i < posts.length && !next; i++) {
+        if (posts[i] !== advCurrent && posts[i].getBoundingClientRect().top > curTop + 10) {
+          next = posts[i];
+        }
+      }
+    } else {
+      // fresh start or after the user scrolled: nearest the screen middle
+      var mid = window.innerHeight / 2;
+      var bestD = Infinity;
+      posts.forEach(function (m) {
+        var r = m.getBoundingClientRect();
+        var d = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (d < bestD) { bestD = d; next = m; }
+      });
+    }
+    if (next) { watch(next); return; }
+    // Nothing below yet: nudge the timeline to load more, then retry.
+    window.scrollBy(0, Math.round(window.innerHeight * 0.9));
+    advTimer = setTimeout(advance, 2000);
   }
 
   function pauseAutoScroll() {
-    if (autoScrollOn) autoScrollPauseUntil = Date.now() + 3000;
+    if (!autoScrollOn) return;
+    advPausedUntil = Date.now() + 3000;
+    clearAdvance();
+    rememberAudio(advCurrent);
+    advCurrent = null; // resume from wherever the user ended up
+    advTimer = setTimeout(advance, 3200);
   }
 
   function setAutoScroll(on) {
     autoScrollOn = on;
-    if (on && !autoScrollRaf) {
-      autoScrollPauseUntil = 0;
-      autoScrollRaf = requestAnimationFrame(autoScrollStep);
-    }
+    clearAdvance();
+    advCurrent = null;
+    if (on) advance();
   }
 
   window.addEventListener('wheel', pauseAutoScroll, { passive: true });
@@ -261,7 +342,8 @@
         video.volume = settings.volume;
       }
       if (settings.speed != null) video.playbackRate = settings.speed;
-      if (settings.loop) video.loop = true;
+      // Auto-advance needs 'ended' to fire, so the watched video never loops.
+      if (settings.loop && !(autoScrollOn && video === advCurrent)) video.loop = true;
       if (settings.autoplayOff && !video.dataset.vlPaused) {
         video.dataset.vlPaused = '1';
         // Pause X's timeline autoplay once; the user's own click still plays.
